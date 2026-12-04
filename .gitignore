@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# WealthTrack backups and CSV exports
+wealthtrack-backup-*.json
+wealthtrack-transactions-*.csv
+*.csv
+
+# Environment and secrets
+.env
+.env.*
+
+# Dependencies and editor config
+node_modules/
+.vscode/

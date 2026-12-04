@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WealthTrack">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>WealthTrack</title>
+<style>
+  :root{
+    --bg:#000000; --raise:#0b0b0c; --raise2:#111113;
+    --line:rgba(214,183,120,0.14); --line2:rgba(214,183,120,0.30);
+    --hair:rgba(255,255,255,0.07);
+    --gold:#c9a86a; --gold-hi:#f1ddb0; --gold-lo:#a87f33;
+    --txt:#f2efe7; --dim:#98969b; --faint:#616066;
+    --up:#82c9a2; --down:#da8b82;
+    --accent-rgb:201,168,106;
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',Georgia,serif;
+    --sans:-apple-system,'SF Pro Text','Helvetica Neue','Segoe UI',Roboto,system-ui,sans-serif;
+    --r:22px; --spring:cubic-bezier(.22,1.2,.28,1);
+  }
+  html[data-theme="mono"]{--gold:#f2f2f2;--gold-hi:#ffffff;--gold-lo:#9c9c9c;--accent-rgb:255,255,255;
+    --line:rgba(255,255,255,0.14);--line2:rgba(255,255,255,0.32);--txt:#f6f6f5;--dim:#9d9d9d;--faint:#5f5f5f;}
+  html[data-theme="emerald"]{--gold:#46c690;--gold-hi:#93f0c8;--gold-lo:#2a8f66;--accent-rgb:70,198,144;
+    --line:rgba(70,198,144,0.16);--line2:rgba(70,198,144,0.36);--dim:#96b3a6;--faint:#5a7468;}
+  html[data-theme="sapphire"]{--gold:#5f8ef0;--gold-hi:#aecbff;--gold-lo:#3a5fb0;--accent-rgb:95,142,240;
+    --line:rgba(95,142,240,0.17);--line2:rgba(95,142,240,0.38);--dim:#9aa8c4;--faint:#5b6680;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);}
+  body{font-family:var(--sans);min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+    background:radial-gradient(820px 420px at 84% -14%, rgba(var(--accent-rgb),0.09), transparent 62%),var(--bg);
+    background-attachment:fixed;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  button:active{transform:scale(.97);}
+  input,select,textarea{font-family:inherit;}
+  .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"lnum" 1;}
+  .serif{font-family:var(--serif);}
+  .app{max-width:520px;margin:0 auto;padding:0 0 118px;position:relative;}
+
+  header.top{padding:calc(env(safe-area-inset-top) + 24px) 24px 12px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .mark{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;
+    border:1px solid var(--line2);background:linear-gradient(160deg,#121214,#000);}
+  .mark svg{width:26px;height:26px;}
+  .brand h1{font-family:var(--serif);font-size:22px;margin:0;font-weight:500;letter-spacing:0.4px;}
+  .brand h1 b{color:var(--gold);font-weight:500;}
+  .brand .sub{font-size:9px;color:var(--faint);letter-spacing:2.6px;text-transform:uppercase;margin-top:2px;}
+  .icon-btn{width:42px;height:42px;border-radius:13px;border:1px solid var(--line);display:grid;place-items:center;color:var(--dim);transition:border-color .2s;}
+  .icon-btn:active{border-color:var(--line2);}
+  .icon-btn svg{width:19px;height:19px;}
+
+  .hero{margin:8px 20px 20px;padding:26px 24px 22px;border-radius:26px;position:relative;overflow:hidden;
+    border:1px solid var(--line2);
+    background:linear-gradient(168deg,rgba(var(--accent-rgb),0.055),rgba(255,255,255,0.008) 55%);}
+  .hero:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(340px 170px at 112% -22%, rgba(var(--accent-rgb),0.17), transparent 62%);}
+  .hero .lbl{font-size:10px;letter-spacing:2.6px;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .hero .lock{font-size:8.5px;letter-spacing:1.2px;color:var(--gold-hi);border:1px solid var(--line2);padding:4px 9px;border-radius:999px;text-transform:none;}
+  .hero .big{font-family:var(--serif);font-size:47px;font-weight:500;letter-spacing:0.4px;margin:9px 0 0;line-height:1;}
+  .hero .big.neg{color:var(--down);}
+  .hero .delta{font-size:12px;color:var(--faint);margin-top:9px;}
+  .hero .delta b{font-weight:600;} .hero .delta b.up{color:var(--up);} .hero .delta b.down{color:var(--down);}
+  .hero .row{display:flex;margin-top:20px;border-top:1px solid var(--hair);padding-top:16px;}
+  .hero .row .c{flex:1;}
+  .hero .row .c + .c{border-left:1px solid var(--hair);padding-left:16px;}
+  .hero .row .k{font-size:9.5px;letter-spacing:1.7px;text-transform:uppercase;color:var(--faint);}
+  .hero .row .v{font-family:var(--serif);font-size:18px;margin-top:5px;}
+  .v.up{color:var(--up);} .v.down{color:var(--down);}
+  .hero .spark{margin-top:18px;height:40px;width:100%;display:block;}
+
+  section{margin:0 20px 16px;}
+  .card{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:rgba(255,255,255,0.008);}
+  .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;}
+  .card-h h2{font-family:var(--serif);font-size:18px;margin:0;font-weight:500;letter-spacing:0.3px;}
+  .card-h .hint{font-size:9.5px;color:var(--faint);letter-spacing:1.6px;text-transform:uppercase;}
+  .btn-gold{font-size:12.5px;font-weight:600;color:#0a0a0a;background:linear-gradient(160deg,var(--gold-hi),var(--gold));padding:8px 15px;border-radius:999px;box-shadow:0 4px 16px rgba(var(--accent-rgb),0.22);}
+  .btn-out{font-size:12.5px;font-weight:600;color:var(--gold-hi);border:1px solid var(--line2);padding:8px 15px;border-radius:999px;}
+  .btn-wide{width:100%;padding:13px;margin-bottom:10px;text-align:center;display:block;}
+
+  .tri{display:flex;}
+  .tri > div{flex:1;text-align:center;padding:4px 0;}
+  .tri > div + div{border-left:1px solid var(--hair);}
+  .tri .k{font-size:9.5px;letter-spacing:1.7px;text-transform:uppercase;color:var(--faint);}
+  .tri .v{font-family:var(--serif);font-size:22px;margin-top:6px;}
+
+  .bar{height:7px;border-radius:999px;background:rgba(255,255,255,0.055);overflow:hidden;}
+  .bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));transition:width .7s var(--spring);}
+  .bar.red > i{background:linear-gradient(90deg,#8f4d47,var(--down));}
+  .bar.green > i{background:linear-gradient(90deg,#4d8a6c,var(--up));}
+
+  .row-item{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--hair);cursor:pointer;}
+  .row-item:first-of-type{border-top:none;}
+  .ic{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:18px;border:1px solid var(--line);background:rgba(255,255,255,0.015);}
+  .row-item .meta{flex:1;min-width:0;}
+  .row-item .meta .t{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .row-item .meta .s{font-size:11px;color:var(--faint);margin-top:2px;}
+  .row-item .amt{font-size:15px;text-align:right;flex:none;}
+  .amt.pos{color:var(--up);} .amt.neg{color:var(--down);}
+  .row-item .x{color:var(--faint);font-size:14px;padding:4px 2px 4px 8px;}
+  .row-item .x:active{color:var(--down);}
+  .empty{text-align:center;color:var(--faint);font-size:13px;padding:22px 8px;line-height:1.7;}
+
+  .gblock{padding:16px 0;border-top:1px solid var(--hair);}
+  .gblock:first-of-type{border-top:none;}
+  .gblock .gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:11px;}
+  .gblock .gh .nm{font-size:15px;display:flex;align-items:center;gap:9px;}
+  .gblock .gh .pc{font-size:11.5px;color:var(--dim);flex:none;}
+  .gblock .gf{display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--faint);}
+  .gblock .gf b{color:var(--txt);font-weight:600;}
+  .mini{display:flex;gap:8px;margin-top:12px;}
+  .mini button{font-size:12px;flex:1;padding:9px;border-radius:11px;border:1px solid var(--line2);color:var(--dim);}
+  .mini button.danger{color:var(--down);border-color:rgba(218,139,130,0.28);}
+
+  .donut-wrap{display:flex;align-items:center;gap:20px;}
+  .donut-wrap svg{flex:none;}
+  .legend{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0;}
+  .legend .li{display:flex;align-items:center;gap:10px;font-size:12.5px;}
+  .legend .li .sw{width:10px;height:10px;border-radius:3px;flex:none;}
+  .legend .li .nm{flex:1;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:0;border:1px solid var(--line);border-radius:14px;padding:6px;}
+  .month-nav button{width:38px;height:34px;border-radius:9px;color:var(--dim);font-size:15px;}
+  .month-nav .mn{font-family:var(--serif);font-size:15px;letter-spacing:0.3px;}
+  .search{position:relative;margin-bottom:14px;}
+  .search input{width:100%;padding:12px 14px 12px 38px;border-radius:13px;background:rgba(255,255,255,0.02);border:1px solid var(--line);color:var(--txt);font-size:14px;outline:none;}
+  .search input:focus{border-color:var(--line2);}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--faint);}
+
+  .insight{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--hair);}
+  .insight:first-of-type{border-top:none;}
+  .insight .ie{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:17px;border:1px solid var(--line);}
+  .insight.alert .ie{border-color:rgba(218,139,130,0.42);color:var(--down);}
+  .insight.watch .ie{border-color:rgba(var(--accent-rgb),0.45);color:var(--gold-hi);}
+  .insight.good .ie{border-color:rgba(130,201,162,0.38);color:var(--up);}
+  .insight .ib .it{font-size:14.5px;font-weight:600;margin-bottom:4px;}
+  .insight .ib .id{font-size:12.5px;color:var(--dim);line-height:1.62;}
+  .insight .ib .id b{color:var(--txt);font-weight:600;}
+  .home-insight{border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;gap:14px;align-items:flex-start;
+    background:linear-gradient(160deg,rgba(var(--accent-rgb),0.05),transparent);}
+  .home-insight .ie{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:17px;border:1px solid var(--line2);}
+  .home-insight .it{font-size:9.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+  .home-insight .ix{font-size:13.5px;line-height:1.56;}
+  .home-insight .ix b{color:var(--gold-hi);font-weight:600;}
+  .home-insight .go{font-size:11.5px;color:var(--gold-hi);margin-top:9px;font-weight:600;cursor:pointer;}
+
+  label.fl{display:block;font-size:10px;color:var(--dim);letter-spacing:1.5px;margin:0 0 7px;text-transform:uppercase;}
+  .fin{width:100%;padding:14px 15px;border-radius:13px;background:rgba(255,255,255,0.022);border:1px solid var(--line2);color:var(--txt);font-size:16px;outline:none;transition:border-color .2s;}
+  .fin:focus{border-color:var(--gold);}
+  select.fin{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2398969b' d='M6 8 0 0h12z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;}
+  .frow{display:flex;gap:11px;} .frow > div{flex:1;}
+  .seg{display:flex;border:1px solid var(--line2);border-radius:13px;overflow:hidden;}
+  .seg button{flex:1;padding:12px 6px;font-size:13px;color:var(--dim);}
+  .seg button + button{border-left:1px solid var(--line);}
+  .seg button.on{background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:#0a0a0a;font-weight:600;}
+  .chipline{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{font-size:12.5px;padding:9px 13px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);transition:all .15s;}
+  .chip.on{border-color:var(--gold);color:var(--gold-hi);background:rgba(var(--accent-rgb),0.09);}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;padding:4px 2px;}
+  .switch-row .sl{font-size:13.5px;} .switch-row .sd2{font-size:11px;color:var(--faint);margin-top:2px;}
+  .toggle{width:48px;height:28px;border-radius:999px;border:1px solid var(--line2);position:relative;transition:background .2s;flex:none;}
+  .toggle i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:all .22s var(--spring);}
+  .toggle.on{background:rgba(var(--accent-rgb),0.25);border-color:var(--gold);}
+  .toggle.on i{left:23px;background:var(--gold-hi);}
+
+  .calc-out{display:flex;flex-direction:column;gap:11px;margin-top:8px;}
+  .crow{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;}
+  .crow .lab{color:var(--dim);} .crow .val{font-size:14.5px;}
+  .crow.head{padding-top:13px;margin-top:5px;border-top:1px solid var(--line2);}
+  .crow.head .lab{color:var(--txt);font-weight:600;}
+  .crow.head .val{color:var(--gold-hi);font-family:var(--serif);font-size:20px;}
+  .crow .val.minus{color:var(--down);}
+  .allow-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .allow{padding:15px;border-radius:15px;border:1px solid var(--line);}
+  .allow .ah{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+  .allow .ah .nm{font-size:13px;font-weight:600;}
+  .allow .ah .badge{font-size:9px;color:var(--faint);border:1px solid var(--line2);padding:2px 7px;border-radius:7px;}
+  .allow .nums{font-size:11.5px;color:var(--faint);margin-top:9px;display:flex;justify-content:space-between;}
+  .allow .nums b{color:var(--txt);font-weight:600;}
+
+  .chat{display:flex;flex-direction:column;}
+  .chat-msgs{display:flex;flex-direction:column;gap:11px;max-height:46vh;overflow-y:auto;padding:2px 2px 6px;}
+  .bub{max-width:85%;padding:12px 15px;border-radius:18px;font-size:13.5px;line-height:1.62;animation:bubIn .3s var(--spring);}
+  @keyframes bubIn{from{opacity:0;transform:translateY(8px) scale(.98);}}
+  .bub.user{align-self:flex-end;background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:#0a0a0a;border-bottom-right-radius:6px;font-weight:500;}
+  .bub.bot{align-self:flex-start;border:1px solid var(--line);border-bottom-left-radius:6px;background:rgba(255,255,255,0.014);}
+  .bub.bot b{color:var(--gold-hi);font-weight:600;}
+  .typing{display:flex;gap:4px;padding:4px 2px;}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:tp 1s infinite;}
+  .typing span:nth-child(2){animation-delay:.15s;} .typing span:nth-child(3){animation-delay:.3s;}
+  @keyframes tp{0%,60%,100%{opacity:.25;}30%{opacity:1;transform:translateY(-3px);}}
+  .suggline{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;}
+  .sugg{font-size:12px;padding:8px 13px;border-radius:999px;border:1px solid var(--line2);color:var(--dim);}
+  .chat-input{display:flex;gap:9px;margin-top:14px;align-items:flex-end;}
+  .chat-input textarea{flex:1;resize:none;max-height:90px;padding:13px 15px;border-radius:15px;background:rgba(255,255,255,0.022);border:1px solid var(--line2);color:var(--txt);font-size:15px;outline:none;line-height:1.4;}
+  .chat-input textarea:focus{border-color:var(--gold);}
+  .send{width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:#0a0a0a;display:grid;place-items:center;flex:none;}
+  .send svg{width:20px;height:20px;}
+  .disc{font-size:10.5px;color:var(--faint);line-height:1.65;}
+
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,0.72);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;}
+  .scrim.show{opacity:1;pointer-events:auto;}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:520px;margin:0 auto;
+    background:linear-gradient(180deg,#121214,#020203);border-top:1px solid var(--line2);
+    border-top-left-radius:28px;border-top-right-radius:28px;transform:translateY(110%);
+    transition:transform .38s var(--spring);padding:14px 22px calc(env(safe-area-inset-bottom) + 24px);
+    max-height:92vh;overflow-y:auto;}
+  .sheet.show{transform:translateY(0);}
+  .grab{width:42px;height:5px;border-radius:99px;background:var(--line2);margin:2px auto 18px;}
+  .sheet h3{font-family:var(--serif);font-size:21px;margin:0 0 5px;font-weight:500;}
+  .sheet .sd{font-size:12.5px;color:var(--faint);margin:0 0 20px;line-height:1.6;}
+  .fg{margin-bottom:16px;}
+  .save-btn{width:100%;padding:16px;border-radius:15px;background:linear-gradient(160deg,var(--gold-hi),var(--gold));color:#0a0a0a;font-size:15.5px;font-weight:700;margin-top:6px;box-shadow:0 6px 22px rgba(var(--accent-rgb),0.2);}
+  .del-link{width:100%;padding:13px;color:var(--down);font-size:13px;font-weight:600;margin-top:8px;}
+
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:520px;margin:0 auto;
+    background:rgba(0,0,0,0.88);backdrop-filter:blur(20px) saturate(1.2);border-top:1px solid var(--line);
+    display:flex;padding:10px 8px calc(env(safe-area-inset-bottom) + 10px);}
+  nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 2px;color:var(--faint);font-size:9.5px;letter-spacing:0.5px;transition:color .2s;}
+  nav.tabs button svg{width:22px;height:22px;transition:transform .3s var(--spring);}
+  nav.tabs button.on{color:var(--gold);}
+  nav.tabs button.on svg{transform:translateY(-2px);filter:drop-shadow(0 0 8px rgba(var(--accent-rgb),0.45));}
+
+  .view{display:none;} .view.on{display:block;}
+  .stagger > *{opacity:0;transform:translateY(12px);animation:rise .55s var(--spring) forwards;}
+  .stagger > *:nth-child(1){animation-delay:.02s;} .stagger > *:nth-child(2){animation-delay:.08s;}
+  .stagger > *:nth-child(3){animation-delay:.14s;} .stagger > *:nth-child(4){animation-delay:.2s;}
+  .stagger > *:nth-child(5){animation-delay:.26s;} .stagger > *:nth-child(6){animation-delay:.32s;}
+  .stagger > *:nth-child(7){animation-delay:.38s;}
+  @keyframes rise{to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+    .stagger > *{opacity:1;transform:none;}
+  }
+
+  .section-title{font-size:10px;letter-spacing:2.8px;text-transform:uppercase;color:var(--faint);margin:24px 24px 12px;}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:98px;z-index:80;
+    background:#141416;border:1px solid var(--line2);color:var(--txt);padding:12px 18px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:all .3s var(--spring);display:flex;gap:14px;align-items:center;white-space:nowrap;}
+  .toast.show{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0);}
+  .toast button{color:var(--gold-hi);font-weight:700;font-size:13px;}
+  .foot{text-align:center;font-size:10px;color:var(--faint);line-height:1.8;padding:16px 32px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 28 28" fill="none">
+          <defs><linearGradient id="mg" x1="4" y1="4" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#f1ddb0"/><stop offset="1" stop-color="#b8923f"/></linearGradient></defs>
+          <path d="M14 3 L22.5 6.4 V13 C22.5 17.8 19 21.4 14 23 C9 21.4 5.5 17.8 5.5 13 V6.4 Z" fill="none" stroke="url(#mg)" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M9.6 9.4 L11.9 15.8 L14 11.6 L16.1 15.8 L18.4 9.4" fill="none" stroke="url(#mg)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Wealth<b>Track</b></h1>
+        <div class="sub">Your data stays with you</div>
+      </div>
+    </div>
+    <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33 1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82 1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
+  </header>
+
+  <!-- HOME -->
+  <div class="view on" id="v-home">
+    <div class="stagger">
+      <div class="hero">
+        <div class="lbl">Net Worth <span class="lock">🔒 On-device only</span></div>
+        <div class="big num serif" id="nwBig">£0.00</div>
+        <div class="delta" id="nwDelta"></div>
+        <div class="row">
+          <div class="c"><div class="k">Assets</div><div class="v up num" id="nwAssets">£0</div></div>
+          <div class="c"><div class="k">Liabilities</div><div class="v down num" id="nwLiab">£0</div></div>
+          <div class="c"><div class="k">This month</div><div class="v num" id="nwFlow">£0</div></div>
+        </div>
+        <svg class="spark" id="spark" viewBox="0 0 320 40" preserveAspectRatio="none"></svg>
+      </div>
+
+      <section><div class="card">
+        <div class="card-h"><h2>This month</h2><span class="hint" id="monthLabel"></span></div>
+        <div class="tri">
+          <div><div class="k">In</div><div class="v num" style="color:var(--up)" id="mIn">£0</div></div>
+          <div><div class="k">Out</div><div class="v num" style="color:var(--down)" id="mOut">£0</div></div>
+          <div><div class="k">Saved</div><div class="v num" id="mNet">£0</div></div>
+        </div>
+        <div class="bar" style="margin-top:18px;"><i id="srBar" style="width:0%"></i></div>
+        <div style="font-size:11px;color:var(--faint);margin-top:9px;text-align:center;" id="srTxt"></div>
+      </div></section>
+
+      <section id="homeInsightWrap"></section>
+
+      <section><div class="card">
+        <div class="card-h"><h2>Accounts &amp; assets</h2><button class="btn-gold" onclick="openAsset()">+ Add</button></div>
+        <div id="assetList"></div>
+      </div></section>
+
+      <section><div class="card">
+        <div class="card-h"><h2>Recent</h2><button class="btn-out" onclick="go('budget')">All</button></div>
+        <div id="recentList"></div>
+      </div></section>
+    </div>
+    <div class="foot">All figures GBP &middot; your data never leaves this device<br><b style="color:var(--dim)">Not financial advice.</b> Estimates use 2026/27 HMRC rates.</div>
+  </div>
+
+  <!-- BUDGET -->
+  <div class="view" id="v-budget">
+    <div class="section-title">Income &amp; Expenses</div>
+    <div class="stagger">
+      <section>
+        <div class="month-nav">
+          <button onclick="shiftMonth(-1)" aria-label="Previous month">‹</button>
+          <div class="mn" id="mnLabel"></div>
+          <button onclick="shiftMonth(1)" aria-label="Next month">›</button>
+        </div>
+      </section>
+      <section><div class="card">
+        <div class="card-h"><h2>Where it goes</h2><span class="hint" id="donutHint"></span></div>
+        <div class="donut-wrap"><svg width="118" height="118" viewBox="0 0 118 118" id="donut"></svg><div class="legend" id="donutLegend"></div></div>
+      </div></section>
+      <section><div class="card">
+        <div class="card-h"><h2>Budgets</h2><button class="btn-out" onclick="openBudgets()">Set</button></div>
+        <div id="budgetList"></div>
+      </div></section>
+      <section><div class="card">
+        <div class="card-h"><h2>Transactions</h2>
+          <div style="display:flex;gap:8px;"><button class="btn-out" onclick="openRecur()">↻</button><button class="btn-gold" onclick="openTxn()">+ Add</button></div></div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input id="txSearch" type="search" placeholder="Search all transactions" oninput="searchTxn(this.value)">
+        </div>
+        <div class="seg" id="txnFilter" style="margin-bottom:16px;">
+          <button class="on" data-f="all" onclick="setTxnFilter('all')">All</button>
+          <button data-f="income" onclick="setTxnFilter('income')">Income</button>
+          <button data-f="expense" onclick="setTxnFilter('expense')">Expenses</button>
+        </div>
+        <div id="txnList"></div>
+      </div></section>
+    </div>
+  </div>
+
+  <!-- GOALS -->
+  <div class="view" id="v-pots">
+    <div class="section-title">Savings Goals &amp; Pots</div>
+    <div class="stagger">
+      <section><div class="card">
+        <div class="card-h"><h2>Your pots</h2><button class="btn-gold" onclick="openPot()">+ New</button></div>
+        <div id="potList"></div>
+      </div></section>
+    </div>
+  </div>
+
+  <!-- DEBTS -->
+  <div class="view" id="v-debts">
+    <div class="section-title">Debts &amp; Loans</div>
+    <div class="stagger">
+      <section><div class="card">
+        <div class="card-h"><h2>Balances owed</h2><button class="btn-gold" onclick="openDebt()">+ Add</button></div>
+        <div id="debtSummary"></div>
+        <div id="debtList"></div>
+      </div></section>
+    </div>
+  </div>
+
+  <!-- ASSISTANT -->
+  <div class="view" id="v-ai">
+    <div class="section-title">Assistant</div>
+    <div class="stagger">
+      <section><div class="card">
+        <div class="card-h"><h2>Insights</h2><span class="hint" id="aiStatus">on-device</span></div>
+        <div id="insightList"></div>
+      </div></section>
+
+      <section><div class="card">
+        <div class="card-h"><h2>Ask</h2><button class="btn-out" onclick="clearChat()">Clear</button></div>
+        <div class="chat">
+          <div class="chat-msgs" id="chatMsgs"></div>
+          <div id="suggWrap"></div>
+          <div class="chat-input">
+            <textarea id="chatIn" rows="1" placeholder="Ask about your money..." oninput="growIn(this)" onkeydown="chatKey(event)"></textarea>
+            <button class="send" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="disc" style="margin-top:12px;">Educational information about UK personal finance, not regulated financial advice.</div>
+        </div>
+      </div></section>
+
+      <div class="section-title" style="margin:8px 4px 12px;">UK Tools &middot; 2026/27</div>
+      <section><div class="card">
+        <div class="card-h"><h2>Take-home pay</h2><span class="hint">PAYE estimate</span></div>
+        <div class="fg"><label class="fl">Gross annual salary</label><input class="fin num" id="payGross" type="number" inputmode="decimal" placeholder="35000" oninput="calcPay()"></div>
+        <div class="fg"><label class="fl">Region</label>
+          <div class="seg" id="payRegion"><button class="on" data-r="ruk" onclick="setRegion('ruk')">England / Wales / NI</button><button data-r="scot" onclick="setRegion('scot')">Scotland</button></div></div>
+        <div class="fg"><label class="fl">Pension</label>
+          <div class="frow"><div><select class="fin" id="payPenType" onchange="calcPay()"><option value="none">No pension</option><option value="sac">Salary sacrifice</option><option value="net">Net pay arrangement</option><option value="ras">Relief at source</option></select></div><div style="max-width:36%"><input class="fin num" id="payPension" type="number" inputmode="decimal" placeholder="% gross" oninput="calcPay()"></div></div></div>
+        <div class="fg"><label class="fl">Student loans (select all you have)</label>
+          <div class="chipline" id="slChips"><button class="chip" onclick="toggleSL('p1')">Plan 1</button><button class="chip" onclick="toggleSL('p2')">Plan 2</button><button class="chip" onclick="toggleSL('p4')">Plan 4</button><button class="chip" onclick="toggleSL('p5')">Plan 5</button><button class="chip" onclick="toggleSL('pg')">Postgrad</button></div></div>
+        <div class="calc-out" id="payOut"></div>
+      </div></section>
+      <section><div class="card">
+        <div class="card-h"><h2>Student loan finder</h2><span class="hint">plan &middot; repayment &middot; write-off</span></div>
+        <div class="frow fg">
+          <div><label class="fl">Where you studied</label><select class="fin" id="sldNation" onchange="detectPlan()"><option value="eng">England</option><option value="wal">Wales</option><option value="scot">Scotland</option><option value="ni">Northern Ireland</option></select></div>
+          <div><label class="fl">Course started</label><select class="fin" id="sldStart" onchange="detectPlan()"><option value="pre2012">Before Sept 2012</option><option value="mid" selected>2012 to 2023</option><option value="post2023">Aug 2023 or later</option></select></div>
+        </div>
+        <div class="fg switch-row"><div><div class="sl">Postgraduate loan too</div><div class="sd2">Master's or doctoral loan (England / Wales)</div></div><button class="toggle" id="sldPg" onclick="this.classList.toggle('on');detectPlan()"><i></i></button></div>
+        <div class="fg"><label class="fl">First April you were due to repay (optional)</label><input class="fin num" id="sldYear" type="number" inputmode="numeric" placeholder="e.g. 2019" oninput="detectPlan()"></div>
+        <div class="calc-out" id="sldOut"></div>
+      </div></section>
+      <section><div class="card">
+        <div class="card-h"><h2>Pension power tools</h2><span class="hint">relief &middot; match &middot; projection</span></div>
+        <div class="frow fg">
+          <div><label class="fl">You pay %</label><input class="fin num" id="ppYou" type="number" inputmode="decimal" placeholder="5" oninput="calcPenTools()"></div>
+          <div><label class="fl">Employer matches up to %</label><input class="fin num" id="ppMatch" type="number" inputmode="decimal" placeholder="5" oninput="calcPenTools()"></div>
+        </div>
+        <div class="frow fg">
+          <div><label class="fl">Current pot £</label><input class="fin num" id="ppPot" type="number" inputmode="decimal" placeholder="0" oninput="calcPenTools()"></div>
+          <div><label class="fl">Years to grow</label><input class="fin num" id="ppYears" type="number" inputmode="numeric" placeholder="30" oninput="calcPenTools()"></div>
+        </div>
+        <div class="calc-out" id="ppOut"></div>
+        <div class="disc" style="margin-top:12px;">Projection assumes 5% yearly growth and shows a today's-money figure at 2.5% inflation. Uses the salary, region and pension type from the take-home calculator above. Growth varies, nothing is guaranteed.</div>
+      </div></section>
+      <section><div class="card">
+        <div class="card-h"><h2>Allowances</h2><button class="btn-out" onclick="openAllow()">Update</button></div>
+        <div class="allow-grid">
+          <div class="allow"><div class="ah"><span class="nm">ISA</span><span class="badge">£20,000</span></div><div class="bar"><i id="isaBar" style="width:0%"></i></div><div class="nums"><span>Used <b class="num" id="isaUsed">£0</b></span><span>Left <b class="num" id="isaLeft">£20,000</b></span></div></div>
+          <div class="allow"><div class="ah"><span class="nm">Pension</span><span class="badge">£60,000</span></div><div class="bar"><i id="penBar" style="width:0%"></i></div><div class="nums"><span>Used <b class="num" id="penUsed">£0</b></span><span>Left <b class="num" id="penLeft">£60,000</b></span></div></div>
+        </div>
+        <div class="disc" style="margin-top:14px;">ISA limit £20,000 and pension annual allowance £60,000 for 2026/27. The pension allowance can taper for very high earners and unused allowance may sometimes be carried forward: confirm your position with HMRC or an adviser.</div>
+      </div></section>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button class="on" data-v="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none"><path d="M3 11l9-7 9 7v8a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Home</button>
+    <button data-v="budget" onclick="go('budget')"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Budget</button>
+    <button data-v="pots" onclick="go('pots')"><svg viewBox="0 0 24 24" fill="none"><path d="M5 9h14l-1.2 9.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2" stroke="currentColor" stroke-width="1.5"/></svg>Goals</button>
+    <button data-v="debts" onclick="go('debts')"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.5"/></svg>Debt</button>
+    <button data-v="ai" onclick="go('ai')"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="17.5" cy="17.5" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>Assistant</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="tax-engine.js"></script>
+<script>
+/* ================= WealthTrack v1.0 ================= */
+const {SL_PLANS,personalAllowance,incomeTaxRUK,incomeTaxScot,employeeNI,slAnnual,payEngine}=window.WealthTrackTax;
+const LS_KEY='wealthtrack.v1';
+const fmt =n=>'£'+(Math.round((n+Number.EPSILON)*100)/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt0=n=>'£'+Math.round(n).toLocaleString('en-GB');
+const fmtSign=n=>(n<0?'−':'')+fmt(Math.abs(n));
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const ukDate=iso=>new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const monthKey=iso=>iso.slice(0,7);
+const nowMonthKey=()=>todayISO().slice(0,7);
+const monthName=mk=>new Date(mk+'-01T00:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
+
+const CATS={
+  expense:[{id:'rent',label:'Rent / Mortgage',ic:'🏠'},{id:'bills',label:'Bills & Utilities',ic:'💡'},{id:'food',label:'Food & Groceries',ic:'🛒'},{id:'transport',label:'Transport',ic:'🚆'},{id:'eating',label:'Eating Out',ic:'🍽️'},{id:'shopping',label:'Shopping',ic:'🛍️'},{id:'health',label:'Health',ic:'💊'},{id:'leisure',label:'Leisure',ic:'🎬'},{id:'savings',label:'Into Savings',ic:'🐖'},{id:'debt',label:'Debt Payment',ic:'💳'},{id:'other',label:'Other',ic:'•'}],
+  income:[{id:'salary',label:'Salary / Wages',ic:'💼'},{id:'business',label:'Business',ic:'🏢'},{id:'benefits',label:'Benefits',ic:'🤝'},{id:'interest',label:'Interest',ic:'📈'},{id:'gift',label:'Gift',ic:'🎁'},{id:'other',label:'Other',ic:'•'}]
+};
+const catMeta=(t,id)=>CATS[t].find(c=>c.id===id)||{label:'Other',ic:'•'};
+const DISCRETIONARY=['eating','shopping','leisure'];
+const COLS=['#c9a86a','#82c9a2','#da8b82','#8aa6d8','#bfa0d8','#d8c47f','#7fd8c2','#d87fae','#98969b','#a87f33','#5a8a7a'];
+
+/* ---- state + migration ---- */
+let S=load();
+function load(){try{const r=localStorage.getItem(LS_KEY);if(r){return migrate(JSON.parse(r));}}catch(e){}return emptyState();}
+function migrate(d){
+  if(!d.txns)d.txns=[];
+  if(!d.pots)d.pots=[];
+  if(!d.debts)d.debts=[];
+  if(!d.assets)d.assets=[];
+  if(!d.allow)d.allow={isa:0,pension:0};
+  if(!d.budgets)d.budgets={};
+  if(!d.recur)d.recur=[];
+  if(!d.nwHistory)d.nwHistory=[];
+  if(!d.theme)d.theme='mono';
+  if(!d.ai)d.ai={chat:[],key:'',model:'claude-haiku-4-5-20251001'};
+  if(!['claude-haiku-4-5-20251001','claude-sonnet-4-6'].includes(d.ai.model))d.ai.model='claude-haiku-4-5-20251001';
+  delete d.sample;
+  return d;}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function emptyState(){
+  return{txns:[],pots:[],debts:[],assets:[],allow:{isa:0,pension:0},budgets:{},recur:[],nwHistory:[],theme:'mono',
+  ai:{chat:[],key:'',model:'claude-haiku-4-5-20251001'}};}
+function uid(){return Math.random().toString(36).slice(2,10);}
+function applyTheme(){document.documentElement.setAttribute('data-theme',S.theme||'mono');}
+function setTheme(t){buzz();S.theme=t;applyTheme();save();openSettings();toast('Theme changed');}
+
+/* ---- navigation ---- */
+let currentView='home';
+function go(v){buzz();currentView=v;
+  document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  const st=document.querySelector('#v-'+v+' .stagger');if(st&&!reduced){st.classList.remove('stagger');void st.offsetWidth;st.classList.add('stagger');}
+  window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});render();
+  if(v==='ai'){renderChat();renderSuggestions();}}
+
+/* ---- totals ---- */
+const potsTotal=()=>S.pots.reduce((s,p)=>s+(+p.saved||0),0);
+const debtsTotal=()=>S.debts.reduce((s,d)=>s+(+d.balance||0),0);
+const assetsCustom=()=>S.assets.reduce((s,a)=>s+(+a.value||0),0);
+const assetsTotal=()=>potsTotal()+assetsCustom();
+const netWorth=()=>assetsTotal()-debtsTotal();
+function monthAgg(mk){let inc=0,exp=0;const byCat={};S.txns.forEach(t=>{if(monthKey(t.date)!==mk)return;if(t.type==='income')inc+=(+t.amount||0);else{exp+=(+t.amount||0);byCat[t.cat]=(byCat[t.cat]||0)+(+t.amount||0);}});return{inc,exp,net:inc-exp,byCat};}
+function avgMonthly(){const keys=[...new Set(S.txns.map(t=>monthKey(t.date)))].sort().slice(-3);if(!keys.length)return{inc:0,exp:0};let inc=0,exp=0;keys.forEach(k=>{const a=monthAgg(k);inc+=a.inc;exp+=a.exp;});return{inc:inc/keys.length,exp:exp/keys.length};}
+function payoffMonths(bal,apr,pay){bal=+bal||0;apr=+apr||0;pay=+pay||0;if(bal<=0)return 0;if(pay<=0)return Infinity;const r=apr/100/12;if(r===0)return Math.ceil(bal/pay);if(pay<=bal*r)return Infinity;return Math.ceil(-Math.log(1-(bal*r)/pay)/Math.log(1+r));}
+
+/* ---- count-up animation ---- */
+function countUp(el,val,f){if(!el)return;const prev=(el._v===undefined)?val:el._v;el._v=val;
+  if(reduced||Math.abs(val-prev)<0.005){el.textContent=f(val);return;}
+  const t0=performance.now(),dur=620;
+  (function step(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=f(prev+(val-prev)*e);if(p<1)requestAnimationFrame(step);})(t0);}
+
+/* ---- UK take-home 2026/27 (powered by tax-engine.js) ---- */
+let payRegion='ruk';
+function setRegion(r){payRegion=r;document.querySelectorAll('#payRegion button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));calcPay();}
+let slSel=new Set();
+function toggleSL(p){buzz();slSel.has(p)?slSel.delete(p):slSel.add(p);
+  const ids=['p1','p2','p4','p5','pg'];
+  document.querySelectorAll('#slChips .chip').forEach((b,i)=>b.classList.toggle('on',slSel.has(ids[i])));calcPay();}
+function calcPay(){const g=+document.getElementById('payGross').value||0,out=document.getElementById('payOut');
+  const type=document.getElementById('payPenType').value,pct=+document.getElementById('payPension').value||0;
+  if(g<=0){out.innerHTML='';return;}
+  const plans=[...slSel];
+  const r=payEngine(g,type,pct,payRegion,plans);
+  const r2=payEngine(g+100,type,pct,payRegion,plans);
+  const marg=((r2.tax+r2.ni+r2.sl)-(r.tax+r.ni+r.sl));
+  const eff=((r.tax+r.ni+r.sl)/g)*100;
+  const penLabel=type==='sac'?`Pension (salary sacrifice ${pct}%)`:type==='net'?`Pension (net pay ${pct}%)`:type==='ras'?`Pension (relief at source ${pct}%)`:'';
+  let rows=[['Gross salary',fmt(g),'']];
+  if(r.pen>0)rows.push([penLabel,'−'+fmt(r.penCost),'minus']);
+  rows.push(['Income tax','−'+fmt(r.tax),'minus'],['National Insurance','−'+fmt(r.ni),'minus']);
+  if(r.sl>0)rows.push(['Student loan','−'+fmt(r.sl),'minus']);
+  let h=rows.map(x=>`<div class="crow"><span class="lab">${x[0]}</span><span class="val num ${x[2]}">${x[1]}</span></div>`).join('');
+  h+=`<div class="crow head"><span class="lab">Take-home / year</span><span class="val num">${fmt(r.net)}</span></div>`;
+  h+=`<div class="crow"><span class="lab">Per month</span><span class="val num">${fmt(r.net/12)}</span></div>`;
+  h+=`<div class="crow"><span class="lab">Per week</span><span class="val num">${fmt(r.net/52)}</span></div>`;
+  h+=`<div class="crow"><span class="lab">Effective deduction rate</span><span class="val num">${eff.toFixed(1)}%</span></div>`;
+  h+=`<div class="crow"><span class="lab">Marginal rate on your next £1</span><span class="val num">${marg.toFixed(0)}%</span></div>`;
+  if(type==='ras'&&r.pen>0)h+=`<div class="disc" style="margin-top:8px;">Relief at source: 80% of the contribution leaves your pay, HMRC adds 20% into the pot. Higher-rate taxpayers can claim extra via Self Assessment.</div>`;
+  if(type==='sac'&&r.pen>0)h+=`<div class="disc" style="margin-top:8px;">Salary sacrifice also saves National Insurance, which is why it usually beats the other mechanisms.</div>`;
+  out.innerHTML=h;
+  if(document.getElementById('sldOut'))detectPlan();
+  if(document.getElementById('ppOut'))calcPenTools();}
+function detectPlan(){const nEl=document.getElementById('sldNation');if(!nEl)return;
+  const nation=nEl.value,start=document.getElementById('sldStart').value;
+  const pg=document.getElementById('sldPg').classList.contains('on');
+  let plan;
+  if(nation==='scot')plan='p4';else if(nation==='ni')plan='p1';
+  else if(start==='pre2012')plan='p1';
+  else if(nation==='eng'&&start==='post2023')plan='p5';else plan='p2';
+  const P=SL_PLANS[plan];const g=+document.getElementById('payGross').value||0;
+  let h=`<div class="crow"><span class="lab">Your plan</span><span class="val"><b>${P.n}</b>${pg?' + Postgraduate':''}</span></div>`;
+  h+=`<div class="crow"><span class="lab">${P.n} threshold</span><span class="val num">${fmt0(P.thr)} &middot; 9%</span></div>`;
+  if(pg)h+=`<div class="crow"><span class="lab">Postgraduate threshold</span><span class="val num">${fmt0(SL_PLANS.pg.thr)} &middot; 6%</span></div>`;
+  if(g>0){const rp=slAnnual(g,pg?[plan,'pg']:[plan]);
+    h+=`<div class="crow head"><span class="lab">At ${fmt0(g)} salary</span><span class="val num">${fmt(rp/12)}/mo</span></div>`;}
+  else h+=`<div class="disc" style="margin-top:6px;">Enter a salary in the take-home calculator above to see your monthly repayment.</div>`;
+  const y=+document.getElementById('sldYear').value||0;
+  if(y>1990&&y<2100)h+=`<div class="crow"><span class="lab">Written off</span><span class="val num">April ${y+P.yrs}${pg?` (PG ${y+30})`:''}</span></div>`;
+  h+=`<div class="disc" style="margin-top:8px;">${(plan==='p2'||plan==='p5')?'Most '+P.n+' borrowers never repay in full before write-off, so voluntary overpayments often just reduce the amount eventually written off. Run the numbers before overpaying.':plan==='p4'?'Plan 4 note: older pre-2007 Scottish loans may be written off at age 65 instead. Repayments stop automatically once the balance clears.':'Plan 1 note: pre-2006 loans are written off at age 65 instead. Repayments stop automatically once the balance clears.'}</div>`;
+  document.getElementById('sldOut').innerHTML=h;}
+function calcPenTools(){const out=document.getElementById('ppOut');if(!out)return;
+  const g=+document.getElementById('payGross').value||0;
+  const you=+document.getElementById('ppYou').value||0,match=+document.getElementById('ppMatch').value||0;
+  const pot=+document.getElementById('ppPot').value||0,yrs=+document.getElementById('ppYears').value||0;
+  if(g<=0){out.innerHTML='<div class="disc">Enter your salary in the take-home calculator above first.</div>';return;}
+  const type=document.getElementById('payPenType').value;
+  const tx=x=>{const t=Math.max(0,x-personalAllowance(x));return payRegion==='scot'?incomeTaxScot(t):incomeTaxRUK(t);};
+  const mTax=g>=100?(tx(g)-tx(g-100))/100:(g>0?tx(g)/g:0);
+  const mNI=g>=100?(employeeNI(g)-employeeNI(g-100))/100:(g>0?employeeNI(g)/g:0);
+  const cost100=type==='sac'?100*(1-mTax-mNI):type==='ras'?80:100*(1-mTax);
+  let h=`<div class="crow"><span class="lab">£100 into your pot costs you</span><span class="val num">${fmt(Math.max(0,cost100))}</span></div>`;
+  if(type==='none')h+=`<div class="disc">Assuming net-pay tax relief. Pick your pension type in the take-home calculator for a precise figure.</div>`;
+  if(type==='ras'&&mTax>0.2)h+=`<div class="disc">Plus roughly ${fmt(100*(mTax-0.2))} more reclaimable via Self Assessment at your rate.</div>`;
+  if(you>0||match>0){
+    if(you<match)h+=`<div class="crow"><span class="lab" style="color:var(--down)">Unclaimed employer match</span><span class="val num" style="color:var(--down)">${fmt0((match-you)/100*g)}/yr</span></div><div class="disc">Raise your contribution to ${match}% to collect the full match: it is free money.</div>`;
+    else if(match>0)h+=`<div class="crow"><span class="lab">Employer match</span><span class="val">Fully claimed ✓</span></div>`;}
+  if(yrs>0&&(you>0||pot>0)){
+    const empl=Math.min(you,match);const mo=(you+empl)/100*g/12;
+    const rr=0.05/12,n=yrs*12;
+    const fv=pot*Math.pow(1.05,yrs)+(mo>0?mo*((Math.pow(1+rr,n)-1)/rr):0);
+    h+=`<div class="crow head"><span class="lab">Pot in ${yrs} years</span><span class="val num">${fmt0(fv)}</span></div>`;
+    h+=`<div class="crow"><span class="lab">In today's money</span><span class="val num">${fmt0(fv/Math.pow(1.025,yrs))}</span></div>`;}
+  out.innerHTML=h;}
+
+/* ---- recurring processor ---- */
+function processRecurring(){const cm=nowMonthKey();const today=new Date();const dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();let n=0;
+  (S.recur||[]).forEach(r=>{const day=Math.min(Math.max(1,+r.day||1),dim);
+    if(r.lastPosted!==cm&&today.getDate()>=day){
+      S.txns.push({id:uid(),type:r.type,cat:r.cat,note:r.note,amount:+r.amount||0,date:cm+'-'+String(day).padStart(2,'0'),recurId:r.id});
+      r.lastPosted=cm;n++;}});
+  if(n){save();toast(n+' recurring transaction'+(n>1?'s':'')+' posted');}}
+
+/* ---- render ---- */
+let viewMonth=nowMonthKey();
+function render(){renderHome();renderBudget();renderPots();renderDebts();renderAllow();renderInsights();save();}
+
+function renderHome(){
+  const nw=netWorth();const big=document.getElementById('nwBig');
+  countUp(big,nw,fmtSign);big.classList.toggle('neg',nw<0);
+  countUp(document.getElementById('nwAssets'),assetsTotal(),fmt0);
+  countUp(document.getElementById('nwLiab'),debtsTotal(),fmt0);
+  const agg=monthAgg(nowMonthKey());const fe=document.getElementById('nwFlow');
+  countUp(fe,agg.net,n=>(n<0?'−':'+')+fmt0(Math.abs(n)));fe.className='v num '+(agg.net<0?'down':'up');
+  const h=S.nwHistory||[];const de=document.getElementById('nwDelta');
+  if(h.length>=1){const diff=nw-h[0].v,up=diff>=0;de.innerHTML=`<b class="${up?'up':'down'}">${up?'▲':'▼'} ${fmt0(Math.abs(diff))}</b> since tracking began`;}else de.textContent='';
+  document.getElementById('monthLabel').textContent=monthName(nowMonthKey());
+  countUp(document.getElementById('mIn'),agg.inc,fmt0);
+  countUp(document.getElementById('mOut'),agg.exp,fmt0);
+  const ne=document.getElementById('mNet');countUp(ne,agg.net,n=>(n<0?'−':'')+fmt0(Math.abs(n)));ne.style.color=agg.net<0?'var(--down)':'var(--up)';
+  const rate=agg.inc>0?Math.max(0,Math.min(100,(agg.net/agg.inc)*100)):0;
+  document.getElementById('srBar').style.width=rate+'%';
+  document.getElementById('srTxt').textContent=agg.inc>0?`Savings rate ${rate.toFixed(0)}% of income this month`:'Add income to see your savings rate';
+  renderSpark();
+  const top=computeInsights()[0];const w=document.getElementById('homeInsightWrap');
+  w.innerHTML=top?`<div class="home-insight"><div class="ie" style="${top.sev==='alert'?'border-color:rgba(218,139,130,.42);color:var(--down)':top.sev==='good'?'border-color:rgba(130,201,162,.38);color:var(--up)':'border-color:rgba(var(--accent-rgb),.45);color:var(--gold-hi)'}">${top.icon}</div><div><div class="it">Insight</div><div class="ix">${top.body}</div><div class="go" onclick="go('ai')">See all insights →</div></div></div>`:'';
+  const al=document.getElementById('assetList');
+  al.innerHTML=S.assets.length?S.assets.map(a=>`<div class="row-item" onclick="openAsset('${a.id}')"><div class="ic">🏦</div><div class="meta"><div class="t">${esc(a.name)}</div><div class="s">Tap to edit</div></div><div class="amt num">${fmt(a.value)}</div></div>`).join('')
+    :`<div class="empty">No accounts yet. Add your current account,<br>savings or investments to complete net worth.</div>`;
+  const recent=[...S.txns].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+  document.getElementById('recentList').innerHTML=recent.length?recent.map(txnRow).join(''):`<div class="empty">No transactions yet.<br>Open Budget to add one.</div>`;}
+
+function renderSpark(){const pts=[...(S.nwHistory||[])].map(p=>p.v);pts.push(netWorth());while(pts.length<2)pts.unshift(pts[0]*0.985);
+  const W=320,H=40,pad=3,min=Math.min(...pts),max=Math.max(...pts),rg=(max-min)||1,step=W/(pts.length-1);
+  const xy=pts.map((v,i)=>[i*step,H-pad-((v-min)/rg)*(H-pad*2)]);
+  const line=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  document.getElementById('spark').innerHTML=`<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9a86a" stop-opacity="0.26"/><stop offset="1" stop-color="#c9a86a" stop-opacity="0"/></linearGradient></defs><path d="${line} L ${W} ${H} L 0 ${H} Z" fill="url(#sg)"/><path d="${line}" fill="none" stroke="#c9a86a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${xy[xy.length-1][0].toFixed(1)}" cy="${xy[xy.length-1][1].toFixed(1)}" r="2.6" fill="#f1ddb0"/>`;}
+
+/* ---- budget view ---- */
+let txnFilter='all',txnSearch='';
+function shiftMonth(d){buzz();const parts=viewMonth.split('-');const nd=new Date(+parts[0],(+parts[1])-1+d,1);viewMonth=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0');renderBudget();}
+function searchTxn(v){txnSearch=v.trim().toLowerCase();renderBudget();}
+function setTxnFilter(f){buzz();txnFilter=f;document.querySelectorAll('#txnFilter button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));renderBudget();}
+function txnRow(t){const m=catMeta(t.type,t.cat),sign=t.type==='income'?'+':'−',cls=t.type==='income'?'pos':'neg';
+  return `<div class="row-item" onclick="editTxn('${t.id}')"><div class="ic">${m.ic}</div><div class="meta"><div class="t">${esc(t.note||m.label)}${t.recurId?' <span style="color:var(--faint);font-size:11px;">↻</span>':''}</div><div class="s">${m.label} &middot; ${ukDate(t.date)}</div></div><div class="amt num ${cls}">${sign}${fmt(t.amount)}</div><button class="x" onclick="event.stopPropagation();delTxn('${t.id}')">✕</button></div>`;}
+function renderBudget(){
+  document.getElementById('mnLabel').textContent=monthName(viewMonth);
+  document.getElementById('donutHint').textContent=viewMonth===nowMonthKey()?'this month':monthName(viewMonth);
+  let l=[...S.txns].sort((a,b)=>b.date.localeCompare(a.date));
+  if(txnSearch){l=l.filter(t=>((t.note||'')+' '+catMeta(t.type,t.cat).label).toLowerCase().includes(txnSearch));}
+  else l=l.filter(t=>monthKey(t.date)===viewMonth);
+  if(txnFilter!=='all')l=l.filter(t=>t.type===txnFilter);
+  document.getElementById('txnList').innerHTML=l.length?l.map(txnRow).join(''):`<div class="empty">${txnSearch?'No matches for “'+esc(txnSearch)+'”.':'Nothing in '+monthName(viewMonth)+' yet.<br>Tap “+ Add”.'}</div>`;
+  renderDonut(monthAgg(viewMonth).byCat);renderBudgetBars();}
+function renderDonut(byCat){const en=Object.entries(byCat).sort((a,b)=>b[1]-a[1]),tot=en.reduce((s,e)=>s+e[1],0),svg=document.getElementById('donut'),lg=document.getElementById('donutLegend');
+  if(tot<=0){svg.innerHTML=`<circle cx="59" cy="59" r="46" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="15"/>`;lg.innerHTML=`<div class="empty" style="padding:6px;">No spending<br>logged.</div>`;return;}
+  const r=46,c=59,circ=2*Math.PI*r;let off=0,segs='';
+  en.forEach((e,i)=>{const len=(e[1]/tot)*circ,col=COLS[i%COLS.length];segs+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${col}" stroke-width="15" stroke-dasharray="${len.toFixed(2)} ${(circ-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${c} ${c})"/>`;off+=len;});
+  svg.innerHTML=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="rgba(255,255,255,0.045)" stroke-width="15"/>${segs}<text x="${c}" y="${c-1}" text-anchor="middle" fill="#616066" font-size="8.5" letter-spacing="1">SPENT</text><text x="${c}" y="${c+13}" text-anchor="middle" fill="#f2efe7" font-family="Palatino,serif" font-size="14">${fmt0(tot)}</text>`;
+  lg.innerHTML=en.slice(0,6).map((e,i)=>{const col=COLS[i%COLS.length],m=catMeta('expense',e[0]),pc=((e[1]/tot)*100).toFixed(0);return `<div class="li"><span class="sw" style="background:${col}"></span><span class="nm">${m.label}</span><span class="vl num">${fmt0(e[1])} &middot; ${pc}%</span></div>`;}).join('');}
+function renderBudgetBars(){const w=document.getElementById('budgetList');const agg=monthAgg(viewMonth);const set=Object.entries(S.budgets).filter(function(kv){return +kv[1]>0;});
+  if(!set.length){w.innerHTML=`<div class="empty">No category budgets set.<br>Tap “Set” to cap monthly spending by category.</div>`;return;}
+  w.innerHTML=set.map(function(kv){const cat=kv[0],cap=+kv[1];const spent=agg.byCat[cat]||0,pc=Math.min(100,(spent/cap)*100),over=spent>cap;const m=catMeta('expense',cat);
+    return `<div class="gblock"><div class="gh"><div class="nm">${m.ic} ${m.label}</div><div class="pc num" style="${over?'color:var(--down)':''}">${fmt0(spent)} / ${fmt0(cap)}</div></div><div class="bar ${over?'red':''}"><i style="width:${pc}%"></i></div>${over?`<div class="gf"><span style="color:var(--down)">Over by <b class="num" style="color:var(--down)">${fmt0(spent-cap)}</b></span></div>`:''}</div>`;}).join('');}
+
+function renderPots(){const w=document.getElementById('potList');if(!S.pots.length){w.innerHTML=`<div class="empty">No pots yet.<br>Create one to start saving.</div>`;return;}
+  w.innerHTML=S.pots.map(p=>{const pc=p.target>0?Math.min(100,(p.saved/p.target)*100):0,done=p.target>0&&p.saved>=p.target;
+    return `<div class="gblock"><div class="gh"><div class="nm">${p.ic||'🐖'} ${esc(p.name)}</div><div class="pc num">${pc.toFixed(0)}%${done?' ✓':''}</div></div><div class="bar ${done?'green':''}"><i style="width:${pc}%"></i></div><div class="gf"><span>Saved <b class="num">${fmt(p.saved)}</b></span><span>Target <b class="num">${fmt(p.target)}</b></span></div><div class="mini"><button onclick="quickPot('${p.id}',1)">+ Add</button><button onclick="quickPot('${p.id}',-1)">Withdraw</button><button class="danger" onclick="delPot('${p.id}')">Delete</button></div></div>`;}).join('');}
+
+function renderDebts(){const tot=debtsTotal(),sum=document.getElementById('debtSummary'),minT=S.debts.reduce((s,d)=>s+(+d.minPay||0),0);
+  sum.innerHTML=tot>0?`<div style="display:flex;justify-content:space-between;align-items:baseline;padding:2px 0 16px;border-bottom:1px solid var(--hair);margin-bottom:6px;"><div><div style="font-size:9.5px;letter-spacing:1.7px;text-transform:uppercase;color:var(--faint);">Total owed</div><div class="serif num" style="font-size:28px;color:var(--down);margin-top:5px;">${fmt(tot)}</div></div><div style="text-align:right;"><div style="font-size:9.5px;letter-spacing:1.7px;text-transform:uppercase;color:var(--faint);">Min / month</div><div class="serif num" style="font-size:18px;margin-top:8px;">${fmt(minT)}</div></div></div>`:'';
+  const w=document.getElementById('debtList');if(!S.debts.length){w.innerHTML=`<div class="empty">No debts logged.<br>Add a card or loan to track payoff.</div>`;return;}
+  w.innerHTML=S.debts.map(d=>{const mo=payoffMonths(d.balance,d.apr,d.minPay),est=mo===Infinity?'Min too low to clear':mo>=600?'Over 50 yrs at this rate':`~${mo} mo at min payment`;
+    return `<div class="gblock"><div class="gh"><div class="nm">${d.ic||'💳'} ${esc(d.name)}</div><div class="pc num">${(+d.apr||0).toFixed(1)}% APR</div></div><div class="bar red"><i style="width:100%"></i></div><div class="gf"><span>Balance <b class="num">${fmt(d.balance)}</b></span><span>${est}</span></div><div class="mini"><button onclick="quickDebt('${d.id}')">Log payment</button><button class="danger" onclick="delDebt('${d.id}')">Delete</button></div></div>`;}).join('');}
+
+function renderAllow(){const i=Math.max(0,+S.allow.isa||0),p=Math.max(0,+S.allow.pension||0);
+  document.getElementById('isaBar').style.width=Math.min(100,(i/20000)*100)+'%';
+  document.getElementById('penBar').style.width=Math.min(100,(p/60000)*100)+'%';
+  document.getElementById('isaUsed').textContent=fmt0(i);document.getElementById('isaLeft').textContent=fmt0(Math.max(0,20000-i));
+  document.getElementById('penUsed').textContent=fmt0(p);document.getElementById('penLeft').textContent=fmt0(Math.max(0,60000-p));}
+
+/* ---- insights ---- */
+function computeInsights(){
+  const out=[];const m=monthAgg(nowMonthKey());const avg=avgMonthly();
+  if(m.inc>0&&m.exp>m.inc)out.push({sev:'alert',icon:'⚠',title:'Spending over income',body:`This month you have spent <b>${fmt0(m.exp)}</b> against <b>${fmt0(m.inc)}</b> coming in, a shortfall of <b>${fmt0(m.exp-m.inc)}</b>. Worth trimming a category until it balances.`});
+  Object.keys(S.budgets).forEach(cat=>{const cap=+S.budgets[cat];if(cap>0){const spent=m.byCat[cat]||0;if(spent>cap)out.push({sev:'alert',icon:'▲',title:catMeta('expense',cat).label+' over budget',body:`You set <b>${fmt0(cap)}</b> for ${catMeta('expense',cat).label.toLowerCase()} and have spent <b>${fmt0(spent)}</b>, which is <b>${fmt0(spent-cap)}</b> over.`});}});
+  if(m.inc>0){const r=(m.net/m.inc)*100;if(r>=0&&r<10)out.push({sev:'watch',icon:'%',title:'Low savings rate',body:`You are saving about <b>${r.toFixed(0)}%</b> of income this month. A common target is 20% or more. Even 15% would add roughly <b>${fmt0(m.inc*0.05)}</b> a month.`});else if(r>=20)out.push({sev:'good',icon:'✓',title:'Strong savings rate',body:`You are saving <b>${r.toFixed(0)}%</b> of income this month, at or above the 20% benchmark.`});}
+  const ef=S.pots.find(p=>/emergency/i.test(p.name));const efSaved=ef?ef.saved:potsTotal();const mExp=avg.exp||m.exp;
+  if(mExp>0){const months=efSaved/mExp;if(months<3)out.push({sev:'watch',icon:'🛟',title:'Emergency buffer thin',body:`Your savings cover about <b>${months.toFixed(1)} months</b> of spending. Most guidance suggests <b>3 to 6 months</b>: around <b>${fmt0(mExp*3)}</b> for three.`});else out.push({sev:'good',icon:'🛟',title:'Healthy safety net',body:`Your savings cover about <b>${months.toFixed(1)} months</b> of expenses, inside the recommended range.`});}
+  if(S.debts.length){const sorted=[...S.debts].sort((a,b)=>b.apr-a.apr);const top=sorted[0];const never=S.debts.find(d=>payoffMonths(d.balance,d.apr,d.minPay)===Infinity);
+    if(never)out.push({sev:'alert',icon:'💳',title:'A debt is not reducing',body:`<b>${esc(never.name)}</b> at <b>${(+never.apr).toFixed(1)}%</b> will barely move on its minimum payment because interest is outpacing it. Even a small extra amount monthly would start clearing it.`});
+    else if(top.apr>=15&&top.balance>0)out.push({sev:'watch',icon:'💳',title:'Tackle the priciest debt first',body:`<b>${esc(top.name)}</b> carries the highest rate at <b>${(+top.apr).toFixed(1)}%</b>. Spare payments go furthest here (the avalanche method).`});}
+  const highApr=S.debts.some(d=>d.apr>=15&&d.balance>0);
+  if(highApr&&(m.byCat.savings>0))out.push({sev:'watch',icon:'⚖',title:'Debt may cost more than savings earn',body:`You are paying into savings while holding debt above 15% interest. Clearing that debt usually beats the return on cash.`});
+  const en=Object.entries(m.byCat||{}).sort((a,b)=>b[1]-a[1]);
+  if(en.length&&m.exp>0){const cat=en[0][0],amt=en[0][1];const pc=(amt/m.exp)*100;if(DISCRETIONARY.includes(cat)&&pc>=15)out.push({sev:'watch',icon:'🔎',title:'One area dominates spending',body:`<b>${catMeta('expense',cat).label}</b> is <b>${pc.toFixed(0)}%</b> of this month's spending (<b>${fmt0(amt)}</b>). The obvious first place to look for savings.`});}
+  if((avg.inc-avg.exp)>150&&(+S.allow.isa||0)<20000){const left=20000-(+S.allow.isa||0);out.push({sev:'watch',icon:'🛡',title:'ISA allowance going unused',body:`About <b>${fmt0(left)}</b> of this year's £20,000 ISA allowance remains. With a monthly surplus, sheltering savings from tax is worth considering.`});}
+  const h=S.nwHistory||[];if(h.length>=2){const diff=netWorth()-h[0].v;if(diff>0)out.push({sev:'good',icon:'📈',title:'Net worth is climbing',body:`Up <b>${fmt0(diff)}</b> since you started tracking. Small consistent steps compound.`});}
+  if(!out.length)out.push({sev:'good',icon:'✓',title:'All looks steady',body:'Nothing needs attention right now. Add transactions and trends will surface here.'});
+  const order={alert:0,watch:1,good:2};return out.sort((a,b)=>order[a.sev]-order[b.sev]).slice(0,6);}
+function renderInsights(){const w=document.getElementById('insightList');if(!w)return;
+  w.innerHTML=computeInsights().map(i=>`<div class="insight ${i.sev}"><div class="ie">${i.icon}</div><div class="ib"><div class="it">${i.title}</div><div class="id">${i.body}</div></div></div>`).join('');}
+
+/* ---- local Q&A engine ---- */
+function prevMonthKey(mk){const p=mk.split('-');const d=new Date(+p[0],(+p[1])-2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+const CAT_WORDS={food:['food','grocer'],rent:['rent','mortgage'],bills:['bills','utilit','council tax','energy'],transport:['transport','travel','oyster','fuel','petrol','train ','commut'],eating:['eating out','restaurant','takeaway','dining','eat out'],shopping:['shopping','clothes'],health:['health','gym','medic'],leisure:['leisure','entertain','cinema','subscription'],debt:['debt payment']};
+function catAvg(cat){const keys=[...new Set(S.txns.map(t=>monthKey(t.date)))].sort().slice(-3);if(!keys.length)return 0;let s=0;keys.forEach(k=>{s+=monthAgg(k).byCat[cat]||0;});return s/keys.length;}
+function parseAmount(q){const m=q.replace(/,/g,'').match(/£?\s?(\d+(?:\.\d+)?)\s?(k)?/i);if(!m)return null;let n=parseFloat(m[1]);if(m[2])n*=1000;return n;}
+function answerLocal(qRaw){
+  const q=qRaw.toLowerCase().trim();const m=monthAgg(nowMonthKey()),avg=avgMonthly();
+  const surplus=avg.inc-avg.exp,nw=netWorth();const has=(...ws)=>ws.some(w=>q.includes(w));
+  if(has('hello','hi ','hey','help','what can you','start')&&q.length<24&&!has('debt','tax','loan','mortgage','pension','isa','pay'))
+    return `Hello. I answer money questions only, and I know your numbers in this app. Popular asks:<br>• “How am I doing?” / “Compare this month to last”<br>• “Where can I cut back?” / “What was my biggest expense?”<br>• “How long to clear my debt?” / “When will I reach my goals?”<br>• ISAs, pensions, mortgages, student loans, tax, credit scores, scams`;
+  if(has('net worth','how much am i worth','what am i worth')){
+    return `Your net worth is <b class="num">${fmtSign(nw)}</b>.<br>• Savings pots: <b class="num">${fmt0(potsTotal())}</b><br>• Accounts &amp; assets: <b class="num">${fmt0(assetsCustom())}</b><br>• Minus debts: <b class="num">${fmt0(debtsTotal())}</b><br>It updates live as you edit pots, accounts and debts.`;}
+  if((has('compare')&&has('month'))||has('last month','previous month')){
+    const cm=nowMonthKey(),pm=prevMonthKey(cm),A=monthAgg(cm),B=monthAgg(pm);
+    const dl=(x,y)=>{const df=x-y;return (df>=0?'+':'−')+fmt0(Math.abs(df));};
+    let s=`${monthName(cm)} vs ${monthName(pm)}:<br>• In: <b class="num">${fmt0(A.inc)}</b> (${dl(A.inc,B.inc)})<br>• Out: <b class="num">${fmt0(A.exp)}</b> (${dl(A.exp,B.exp)})<br>• Saved: <b class="num">${fmt0(A.net)}</b> (${dl(A.net,B.net)})`;
+    let mv='',best=0;new Set([...Object.keys(A.byCat),...Object.keys(B.byCat)]).forEach(c=>{const df=(A.byCat[c]||0)-(B.byCat[c]||0);if(Math.abs(df)>Math.abs(best)){best=df;mv=c;}});
+    if(mv)s+=`<br><br>Biggest mover: <b>${catMeta('expense',mv).label}</b>, ${best>=0?'up':'down'} <b class="num">${fmt0(Math.abs(best))}</b> on last month.`;
+    return s;}
+  {let hit='';Object.keys(CAT_WORDS).forEach(c=>{if(!hit&&CAT_WORDS[c].some(w=>q.includes(w)))hit=c;});
+   if(hit&&(has('spend','spent','going on','go on')||(has('how much')&&q.includes(' on ')))){
+    const now=m.byCat[hit]||0,av=catAvg(hit);const lbl=catMeta('expense',hit).label;
+    let s=`<b>${lbl}</b>: <b class="num">${fmt0(now)}</b> this month, against a 3-month average of <b class="num">${fmt0(av)}</b>.`;
+    if(av>0)s+=now>av*1.15?` That is running <b>${((now/av-1)*100).toFixed(0)}% above</b> your usual pace.`:now<av*0.85?` Nicely under your usual pace.`:` Right in line with normal.`;
+    if(S.budgets[hit])s+=` Your budget cap is <b class="num">${fmt0(+S.budgets[hit])}</b>.`;
+    return s;}}
+  if(has('biggest','largest','top expense','most expensive','spent the most')){
+    const tx=S.txns.filter(t=>t.type==='expense'&&monthKey(t.date)===nowMonthKey()).sort((a,b)=>b.amount-a.amount)[0];
+    if(!tx)return `No expenses logged this month yet.`;
+    const en=Object.entries(m.byCat).sort((a,b)=>b[1]-a[1])[0];
+    return `Largest single expense this month: <b>${esc(tx.note||catMeta('expense',tx.cat).label)}</b> at <b class="num">${fmt(tx.amount)}</b> (${ukDate(tx.date)}). Largest category overall: <b>${catMeta('expense',en[0]).label}</b> at <b class="num">${fmt0(en[1])}</b>.`;}
+  if((has('goal','goals','target','pot')&&has('when','how long','reach'))){
+    if(!S.pots.length)return `No pots yet. Create one in Goals and I will estimate when you will hit the target.`;
+    const save3=catAvg('savings');const rate=save3>0?save3:Math.max(0,surplus);
+    if(rate<=0)return `You are not currently adding to savings on average, so I cannot project a date. Start moving a monthly amount into a pot and I will estimate arrival times.`;
+    let s=`At your recent pace of about <b class="num">${fmt0(rate)}</b> a month into savings:`;
+    S.pots.forEach(p=>{const remain=Math.max(0,(+p.target||0)-(+p.saved||0));if(remain<=0){s+=`<br>• <b>${esc(p.name)}</b>: complete ✓`;}else{const mo=Math.ceil(remain/rate);s+=`<br>• <b>${esc(p.name)}</b>: about <b>${mo} month${mo>1?'s':''}</b> to go (${fmt0(remain)} remaining)`;}});
+    return s;}
+  if(has('what is apr','apr mean','what does apr','what is aer','aer mean'))
+    return `<b>APR</b> (Annual Percentage Rate) is the yearly cost of borrowing including standard fees, used on loans and cards: lower is better. <b>AER</b> (Annual Equivalent Rate) is the yearly interest you earn on savings assuming compounding: higher is better. Comparing like-for-like, always use APR for debts and AER for savings.`;
+  if(has('debt help','struggling','bailiff','arrears','missed payment','cant pay',"can't pay",'debt problem'))
+    return `If debt is getting on top of you, free confidential help exists and it works: <b>StepChange</b> (stepchange.org), <b>National Debtline</b> (0808 808 4000) and <b>Citizens Advice</b>. They can negotiate with creditors, set up payment plans and stop collector pressure. Never pay a company for debt advice: the good ones are free. You are not the first and there is always a route through.`;
+  if(has('scam','fraud','phishing','is this legit','too good to be true'))
+    return `UK scam defence in short: banks must reimburse most authorised push payment fraud, but prevention beats recovery. Check any investment firm on the <b>FCA register</b> (register.fca.org.uk), never move money on instruction from a call or text (banks never ask), be suspicious of urgency and guaranteed returns, and type web addresses yourself rather than tapping links. If hit, call your bank immediately and report to Action Fraud.`;
+  if(has('student loan','plan 2','plan 5','postgrad loan','sfe'))
+    return `UK student loans work like a graduate tax: 9% of income above your plan's 2026/27 threshold, taken through PAYE. Thresholds: <b>Plan 1 £26,900</b>, <b>Plan 2 £29,385</b>, <b>Plan 4 £33,795</b>, <b>Plan 5 £25,000</b>; postgraduate loans are <b>6% above £21,000</b> and stack on top. Use the <b>Student loan finder</b> below this chat to detect your plan, see your monthly repayment and your write-off year. Loans never appear on your credit file, and overpaying rarely beats saving unless you are a high earner who will clear the balance in full.`;
+  if(has('mortgage','ltv','buy a house','buying a house','first-time buyer','first time buyer','buy my first'))
+    return `Mortgage basics: lenders typically offer up to about <b>4.5x your income</b>, and you need a deposit of at least <b>5 to 10%</b> of the price. <b>LTV</b> is the loan as a share of the property value: lower LTV bands (90, 85, 75%) unlock cheaper rates, so every extra bit of deposit helps twice. Fixed rates give certainty; trackers move with the base rate. First-time buyers should look at the <b>Lifetime ISA</b> for the 25% bonus. Overpaying an existing mortgage saves interest, but clear costlier debts and keep your emergency fund first.`;
+  if(has('stamp duty','sdlt'))
+    return `Stamp Duty Land Tax applies when buying property in England and NI (Scotland and Wales have their own versions). <b>First-time buyers</b> currently pay nothing up to <b>£300,000</b> on homes costing up to £500,000; otherwise the standard nil band is <b>£125,000</b> with rising bands above. Rates do change at Budgets, so confirm on gov.uk before you commit. Buying jointly with someone who has owned before loses the first-time relief.`;
+  if(has('state pension'))
+    return `The <b>new State Pension</b> is <b>£241.30 a week</b> in 2026/27 if you have <b>35 qualifying years</b> of National Insurance (minimum 10 years to get anything). State Pension age is currently 66, rising to 67 by 2028. Check your forecast and any NI gaps on gov.uk ("Check your State Pension"): plugging cheap gap years can be one of the best returns in finance.`;
+  if(has('salary sacrifice'))
+    return `<b>Salary sacrifice</b> means giving up salary in exchange for a benefit, most commonly pension contributions. Because the sacrificed amount never counts as pay, you save <b>income tax and National Insurance</b> on it, so £100 into your pension can cost you well under £70 in take-home. Downsides: it slightly lowers your official salary for things like borrowing calculations and statutory pay. If your employer offers it for pensions, it is usually worth taking.`;
+  if(has('savings allowance','tax on savings','tax on interest'))
+    return `The <b>Personal Savings Allowance</b> lets basic-rate taxpayers earn <b>£1,000</b> of interest tax-free each year (<b>£500</b> for higher rate, nothing for additional rate). Interest inside an <b>ISA</b> never counts and is always tax-free. With decent savings rates it is easier to breach the allowance than people think, which is why sheltering cash in a Cash ISA matters more now.`;
+  if(has('capital gains','cgt'))
+    return `<b>Capital Gains Tax</b> applies when you sell assets (shares, funds outside ISAs, second properties) at a profit. The annual exempt amount is <b>£3,000</b>; gains above it are taxed at <b>18% or 24%</b> depending on your income band. Your main home is exempt, and anything inside an ISA or pension is exempt. The simplest CGT strategy for most people: invest through an ISA and never meet it.`;
+  if(has('dividend'))
+    return `Dividends have a <b>£500</b> tax-free allowance per year; above that they are taxed at <b>10.75%</b> (basic), <b>35.75%</b> (higher) or <b>39.35%</b> (additional) in 2026/27. Dividends inside an ISA or pension are entirely tax-free, which is why income investors hold shares in wrappers first.`;
+  if(has('minimum wage','living wage'))
+    return `The <b>National Living Wage</b> is <b>£12.71 an hour</b> from April 2026 for workers aged 21 and over, with lower statutory rates for younger workers and apprentices (see gov.uk). If you are paid at or near it, check your payslip against hours actually worked including trial shifts and travel between jobs: underpayment is illegal and reportable to HMRC.`;
+  if(has('tax code','1257l'))
+    return `Your <b>tax code</b> tells your employer how much tax-free pay you get. <b>1257L</b> is the standard code: £12,570 personal allowance. Letters and numbers change if you have benefits in kind, a second job (often BR or D0: no allowance) or owe/are owed tax. A wrong code is one of the most common ways people quietly overpay: check yours on your payslip against your Personal Tax Account on gov.uk.`;
+  if(has('premium bond'))
+    return `<b>Premium Bonds</b> from NS&I are savings where the interest is replaced by a monthly prize draw: prizes are tax-free and your capital is fully government-backed. The average return sits near ordinary savings rates but is luck-dependent, and most months small holders win nothing. Sensible for cash you want safe and accessible with a lottery thrill; not a substitute for interest-paying savings if you rely on the return.`;
+  if(has('overdraft'))
+    return `Arranged <b>overdrafts</b> now typically charge around <b>35 to 40% EAR</b>, which is credit-card territory or worse, so treat one as expensive short-term borrowing rather than spare money. If you live in yours, a 0% money-transfer card, a small loan at a lower rate, or your bank's overdraft repayment plan will usually cost far less. First-party fix: move bills to just after payday so the balance dips less.`;
+  if(has('crypto','bitcoin','ethereum'))
+    return `Crypto is a <b>high-risk, unprotected</b> asset class in the UK: no FSCS cover, extreme swings, and HMRC taxes gains under Capital Gains rules. The FCA's own line is that people should be prepared to lose everything they put in. If you choose to hold some, keep it to money you can genuinely afford to lose after your emergency fund, pension and ISA basics are in place, and record transactions for tax.`;
+  if(has('switch bank','bank switch','switching bank'))
+    return `The <b>Current Account Switch Service</b> moves everything (payments, direct debits, salary) automatically within <b>7 working days</b>, with a guarantee covering any errors. Banks regularly pay <b>£100 to £200</b> switching incentives, and serial switching a spare account is one of the easiest legitimate earners in UK personal finance. Check the incentive's conditions: most require a couple of direct debits and a minimum pay-in.`;
+  if(has('insurance','insure'))
+    return `Insurance rule of thumb: insure what would <b>ruin you</b>, skip cover for what you could absorb. Priorities in rough order: anything legally required (car), home/contents, income protection or life cover if others depend on your earnings, then travel for big trips. Always check you are not double-covered through work benefits or bank accounts, and re-shop at every renewal: loyalty is penalised.`;
+  if(has('how am i doing','how am i','summary','overview','my finances','financial health')){
+    const r=avg.inc>0?(surplus/avg.inc*100):0;const ef=S.pots.find(p=>/emergency/i.test(p.name));const months=avg.exp>0?((ef?ef.saved:potsTotal())/avg.exp):0;const debt=debtsTotal();
+    let s=`Your snapshot:<br>• Net worth: <b class="num">${fmt0(nw)}</b><br>• Typical monthly surplus: <b class="num">${fmt0(surplus)}</b>${avg.inc>0?` (${r.toFixed(0)}% of income)`:''}<br>• Emergency cover: <b>${months.toFixed(1)} months</b>${months<3?' (aim for 3 to 6)':' ✓'}`;
+    if(debt>0)s+=`<br>• Debt outstanding: <b class="num">${fmt0(debt)}</b>`;
+    const top=computeInsights()[0];if(top)s+=`<br><br>Top thing to look at: ${top.body}`;return s;}
+  if(has('savings rate','saving rate','how much am i saving')){
+    if(avg.inc<=0)return `Add some income first and I can work out your savings rate: the share of income you keep rather than spend.`;
+    const r=surplus/avg.inc*100;return `Your savings rate is about <b>${r.toFixed(0)}%</b> (you keep roughly <b class="num">${fmt0(surplus)}</b> of <b class="num">${fmt0(avg.inc)}</b> a month). A common goal is 20% or more. ${r>=20?'You are already there.':'Lifting it even a few points adds up quickly.'}`;}
+  if(has('emergency','rainy day','safety net','buffer')){
+    const ef=S.pots.find(p=>/emergency/i.test(p.name));const saved=ef?ef.saved:potsTotal();const months=avg.exp>0?saved/avg.exp:0;
+    return `An emergency fund is easy-access cash for surprises. The usual target is <b>3 to 6 months of essential spending</b>. Yours run about <b class="num">${fmt0(avg.exp)}</b> a month, so aim for <b class="num">${fmt0(avg.exp*3)}</b> to <b class="num">${fmt0(avg.exp*6)}</b>. You hold about <b class="num">${fmt0(saved)}</b>, or <b>${months.toFixed(1)} months</b>. Keep it easy-access, separate from daily spending.`;}
+  if(has('pay off','payoff','clear','debt free')||(has('debt')&&has('how long'))){
+    if(!S.debts.length)return `You have no debts logged. Add one with its balance, APR and minimum payment and I will estimate the payoff time.`;
+    let s=`Payoff outlook at current minimum payments:`;
+    S.debts.forEach(d=>{const mo=payoffMonths(d.balance,d.apr,d.minPay);s+=`<br>• <b>${esc(d.name)}</b> (${(+d.apr).toFixed(1)}%): ${mo===Infinity?'will not clear, the payment barely covers interest':mo>=600?'over 50 years at this rate':`about <b>${mo} months</b> (${(mo/12).toFixed(1)} years)`}`;});
+    const top=[...S.debts].sort((a,b)=>b.apr-a.apr)[0];
+    s+=`<br><br>Fastest route: the <b>avalanche method</b>, minimums on everything then spare money at the highest rate first (${esc(top.name)} at ${(+top.apr).toFixed(1)}%). If motivation matters more, the <b>snowball</b> clears the smallest balance first.`;return s;}
+  if(has('avalanche','snowball'))return `Two debt strategies:<br>• <b>Avalanche</b>: extra on the <b>highest interest rate</b> first. Cheapest overall.<br>• <b>Snowball</b>: extra on the <b>smallest balance</b> first. Slightly dearer but the quick wins keep you going.<br>Both pay minimums on everything else.`;
+  if(has('lifetime isa','lisa'))return `A <b>Lifetime ISA</b>: pay in up to <b>£4,000 a year</b> (inside your £20,000 overall ISA limit) and the government adds <b>25%</b>, up to £1,000 a year. For a first home (up to £450,000) or retirement from 60. Open between 18 and 39. Withdrawing for anything else costs a <b>25% penalty</b>, which can return less than you paid in.`;
+  if(has('isa')){const used=+S.allow.isa||0;return `An <b>ISA</b> shelters savings and investment returns from UK tax. The 2026/27 allowance is <b>£20,000</b> across all your ISAs. Types: Cash ISA, Stocks &amp; Shares ISA, Lifetime ISA. You have used <b class="num">${fmt0(used)}</b>, leaving <b class="num">${fmt0(Math.max(0,20000-used))}</b>. The allowance resets each 6 April and does not carry over.`;}
+  if(has('pension','retire')){const used=+S.allow.pension||0;return `Pensions give <b>tax relief</b> at your income tax rate, so £100 in costs a basic-rate taxpayer £80. The 2026/27 <b>annual allowance</b> is <b>£60,000</b> (or 100% of earnings if lower); unused allowance can sometimes carry forward 3 years. You have logged <b class="num">${fmt0(used)}</b> this year. Workplace schemes add employer contributions, so taking the full employer match is normally a strong move.`;}
+  if(has('50/30/20','50 30 20','budget rule','how should i budget','how to budget','budgeting')){
+    const inc=avg.inc||m.inc;let ex='';if(inc>0)ex=`<br><br>On your roughly <b class="num">${fmt0(inc)}</b> monthly income that is about <b class="num">${fmt0(inc*0.5)}</b> needs, <b class="num">${fmt0(inc*0.3)}</b> wants, <b class="num">${fmt0(inc*0.2)}</b> savings and debt.`;
+    return `The <b>50/30/20 rule</b>: <b>50% needs</b> (rent, bills, food, transport), <b>30% wants</b>, <b>20% savings and debt repayment</b>.${ex}<br>A guideline, not a law: UK living costs push many people above 50% on needs, which is fine if you stay aware of it. Tip: the Budgets card in this app lets you cap categories.`;}
+  if(has('where can i cut','cut back','save money','spend less','reduce spending','cut costs')){
+    const en=Object.entries(m.byCat||{}).sort((a,b)=>b[1]-a[1]);if(!en.length)return `I cannot see spending this month yet. Log a few expenses and I will point at the biggest opportunities.`;
+    const disc=en.filter(e=>DISCRETIONARY.includes(e[0]));let s=`Largest categories this month:`;en.slice(0,3).forEach(e=>{s+=`<br>• ${catMeta('expense',e[0]).label}: <b class="num">${fmt0(e[1])}</b>`;});
+    if(disc.length)s+=`<br><br>Most flexible to trim: <b>${catMeta('expense',disc[0][0]).label}</b> at <b class="num">${fmt0(disc[0][1])}</b>. A third off frees about <b class="num">${fmt0(disc[0][1]/3)}</b> a month (<b class="num">${fmt0(disc[0][1]/3*12)}</b> a year). Setting a cap in the Budgets card makes it stick.`;
+    else s+=`<br><br>Most of your spending is essentials, which is harder to cut. Switching providers on bills is often the easiest win.`;return s;}
+  if(has('afford','can i buy','can i spend')){
+    const amt=parseAmount(q);if(amt==null)return `Tell me the amount, for example “can I afford £600”, and I will compare it to your surplus and safety net.`;
+    const ef=S.pots.find(p=>/emergency/i.test(p.name));const buffer=ef?ef.saved:potsTotal();
+    let s=`A <b class="num">${fmt0(amt)}</b> purchase: your typical monthly surplus is <b class="num">${fmt0(surplus)}</b>.`;
+    if(surplus>=amt)s+=` That fits inside one month's spare cash, so it looks affordable without touching savings.`;
+    else if(surplus>0)s+=` That is about <b>${(amt/surplus).toFixed(1)} months</b> of spare cash, so saving toward it avoids dipping into your buffer.`;
+    else s+=` You have no monthly surplus right now, so this would come from savings.`;
+    s+=` Keep the emergency fund (<b class="num">${fmt0(buffer)}</b>) for genuine emergencies.`;return s;}
+  if(has('take home','take-home','net pay','after tax','national insurance','income tax','how much tax'))
+    return `Use the <b>Take-home pay</b> tool below this chat. In short for England, Wales and NI in 2026/27: nothing on the first £12,570, 20% to £50,270, 40% to £125,140, then 45%. Employee NI is 8% between £12,570 and £50,270, then 2%.`;
+  if(has('compound'))return `<b>Compound interest</b> is earning returns on your past returns. £1,000 at 5% becomes £1,050 after year one; year two earns 5% on £1,050. Over decades this snowballs, which is why starting early beats starting big. It works against you on debt the same way.`;
+  if(has('credit score','credit rating','credit report'))return `UK credit scores sit with Experian, Equifax and TransUnion. To improve: pay everything on time, keep card balances under 30% of the limit, register on the electoral roll, avoid clusters of applications, keep older accounts open. Check free via ClearScore or Credit Karma.`;
+  if(has('invest','stocks','shares','index fund','etf'))return `General principles (not personal advice): invest only money you will not need for <b>5+ years</b>, diversify through funds rather than single shares, keep <b>fees low</b>, and use a <b>Stocks &amp; Shares ISA</b> to shelter gains. Clear high-interest debt and build the emergency fund first. For tailored advice, see a regulated financial adviser.`;
+  return null;}
+
+/* ---- chat plumbing ---- */
+function renderSuggestions(){const w=document.getElementById('suggWrap');if(S.ai.chat.length){w.innerHTML='';return;}
+  const qs=['How am I doing?','Compare this month to last','Where can I cut back?','When will I reach my goals?'];
+  w.innerHTML=`<div class="suggline">${qs.map(q=>`<button class="sugg" onclick="askSugg('${q.replace(/'/g,"\\'")}')">${q}</button>`).join('')}</div>`;}
+function askSugg(q){document.getElementById('chatIn').value=q;sendChat();}
+function clearChat(){buzz();S.ai.chat=[];save();renderChat();renderSuggestions();toast('Chat cleared');}
+function renderChat(){const w=document.getElementById('chatMsgs');
+  w.innerHTML=S.ai.chat.length?S.ai.chat.map(m=>`<div class="bub ${m.role}">${m.role==='user'?esc(m.text):m.text}</div>`).join('')
+    :`<div class="bub bot">Hello. I am your money assistant: I know the numbers in this app and UK personal finance. Financial questions only. What would you like to know?</div>`;
+  document.getElementById('aiStatus').textContent='on-device · private';
+  setTimeout(()=>{w.scrollTop=w.scrollHeight;},30);}
+function growIn(el){el.style.height='auto';el.style.height=Math.min(90,el.scrollHeight)+'px';}
+function chatKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+async function sendChat(){
+  const inp=document.getElementById('chatIn');const q=inp.value.trim();if(!q)return;buzz();
+  S.ai.chat.push({role:'user',text:q});inp.value='';growIn(inp);renderSuggestions();renderChat();save();
+  const local=answerLocal(q);
+  if(local!==null){S.ai.chat.push({role:'bot',text:local});renderChat();save();return;}
+  const finWords=['money','pay','tax','sav','debt','loan','bank','pension','isa','invest','mortgage','rent','salar','wage','budget','insur','interest','credit','financ','cost','price','bill','income','spend','£','pound','cash','fund','share','stock','account','deposit','apr','aer','inflat','worth','borrow','card','pot','goal','crypto','wealth'];
+  const ql=q.toLowerCase();const isFin=finWords.some(w=>ql.includes(w));
+  if(!isFin){S.ai.chat.push({role:'bot',text:`I stick to money matters only, so I will pass on that one. Ask me about budgeting, saving, debt, ISAs, pensions, tax, mortgages, investing basics, credit, or anything in your WealthTrack data.`});renderChat();save();return;}
+  if(!S.ai.key){S.ai.chat.push({role:'bot',text:`Good question. I do not have a stored answer for that exact one yet, but I cover a lot of nearby ground: your spending and savings rate, month comparisons, debt payoff, ISAs and LISAs, pensions and the State Pension, take-home pay, mortgages and stamp duty, student loans, tax on savings and dividends, credit scores, and scam protection. For complex personal situations, MoneyHelper (moneyhelper.org.uk) is free and government-backed.`});renderChat();save();return;}
+  S.ai.chat.push({role:'bot',text:'<span class="typing"><span></span><span></span><span></span></span>'});renderChat();
+  try{
+    const ctx=`User's WealthTrack data (GBP): net worth ${fmt0(netWorth())}, monthly income ~${fmt0(avgMonthly().inc)}, monthly expenses ~${fmt0(avgMonthly().exp)}, total debt ${fmt0(debtsTotal())}, total savings ${fmt0(potsTotal())}. UK context, tax year 2026/27.`;
+    const hist=S.ai.chat.filter(x=>x.text&&x.text.indexOf('typing')===-1).slice(-6).map(x=>({role:x.role==='user'?'user':'assistant',content:x.text.replace(/<[^>]+>/g,' ').slice(0,1200)}));
+    while(hist.length&&hist[0].role==='assistant')hist.shift();
+    if(!hist.length)hist.push({role:'user',content:q});
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':S.ai.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:S.ai.model||'claude-haiku-4-5-20251001',max_tokens:600,system:`You are a concise, friendly UK personal finance assistant inside an app called WealthTrack. Give educational information, never regulated financial advice, and say so if asked for advice. Use GBP and UK context (ISAs, pensions, HMRC). Only answer personal finance and money questions; politely decline anything unrelated. Keep answers short and practical. ${ctx}`,messages:hist})});
+    const data=await res.json();S.ai.chat.pop();
+    if(data&&data.content){const txt=data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n').trim();S.ai.chat.push({role:'bot',text:esc(txt).replace(/\n/g,'<br>')||'No response received.'});}
+    else if(data&&data.error){S.ai.chat.push({role:'bot',text:'Claude error: '+esc(data.error.message||'request failed')+'. Check your API key in Setup.'});}
+    else S.ai.chat.push({role:'bot',text:'Could not reach Claude. Check your key and connection in Setup.'});
+  }catch(err){S.ai.chat.pop();S.ai.chat.push({role:'bot',text:'Network error reaching Claude. If this app is opened from a file rather than a hosted link, the browser may block the request.'});}
+  renderChat();save();}
+
+/* ---- undo system ---- */
+let undoBuf=null,undoT=null;
+function stash(kind,item){undoBuf={kind,item};}
+function undoDelete(){if(!undoBuf)return;const kind=undoBuf.kind,item=undoBuf.item;
+  if(kind==='txn')S.txns.push(item);
+  else if(kind==='pot')S.pots.push(item);
+  else if(kind==='debt')S.debts.push(item);
+  else if(kind==='asset')S.assets.push(item);
+  undoBuf=null;save();render();toast('Restored');}
+function toastUndo(msg){const e=document.getElementById('toast');
+  e.innerHTML=`<span>${msg}</span><button onclick="undoDelete()">Undo</button>`;
+  e.classList.add('show');clearTimeout(undoT);undoT=setTimeout(()=>{e.classList.remove('show');undoBuf=null;},5000);}
+
+/* ---- actions ---- */
+function delTxn(id){buzz();const t=S.txns.find(x=>x.id===id);S.txns=S.txns.filter(x=>x.id!==id);stash('txn',t);save();render();toastUndo('Transaction removed');}
+function delPot(id){buzz();const p=S.pots.find(x=>x.id===id);S.pots=S.pots.filter(x=>x.id!==id);stash('pot',p);save();render();toastUndo('Pot deleted');}
+function delDebt(id){buzz();const d=S.debts.find(x=>x.id===id);S.debts=S.debts.filter(x=>x.id!==id);stash('debt',d);save();render();toastUndo('Debt deleted');}
+function delAsset(id){buzz();const a=S.assets.find(x=>x.id===id);S.assets=S.assets.filter(x=>x.id!==id);stash('asset',a);save();render();closeSheet();toastUndo('Account removed');}
+
+function quickPot(id,dir){const p=S.pots.find(x=>x.id===id);if(!p)return;
+  sheet(`<h3>${dir>0?'Add to':'Withdraw from'} ${esc(p.name)}</h3><p class="sd">Saved ${fmt(p.saved)} of ${fmt(p.target)}.</p><div class="fg"><label class="fl">Amount</label><input class="fin num" id="qpAmt" type="number" inputmode="decimal" placeholder="0.00" autofocus></div><button class="save-btn" onclick="doQuickPot('${id}',${dir})">${dir>0?'Add money':'Withdraw'}</button>`);}
+function doQuickPot(id,dir){const p=S.pots.find(x=>x.id===id);if(!p)return;const a=+document.getElementById('qpAmt').value||0;if(a<=0){toast('Enter an amount');return;}buzz();
+  p.saved=Math.max(0,(+p.saved||0)+dir*a);S.txns.push({id:uid(),type:dir>0?'expense':'income',cat:'savings',note:(dir>0?'Into ':'From ')+p.name,amount:a,date:todayISO()});save();render();closeSheet();toast(dir>0?'Added to pot':'Withdrawn');}
+function quickDebt(id){const d=S.debts.find(x=>x.id===id);if(!d)return;
+  sheet(`<h3>Log payment</h3><p class="sd">${esc(d.name)} &middot; balance ${fmt(d.balance)}.</p><div class="fg"><label class="fl">Payment amount</label><input class="fin num" id="qdAmt" type="number" inputmode="decimal" placeholder="${d.minPay||'0.00'}" autofocus></div><button class="save-btn" onclick="doQuickDebt('${id}')">Reduce balance</button>`);}
+function doQuickDebt(id){const d=S.debts.find(x=>x.id===id);if(!d)return;const a=+document.getElementById('qdAmt').value||0;if(a<=0){toast('Enter an amount');return;}buzz();
+  d.balance=Math.max(0,(+d.balance||0)-a);S.txns.push({id:uid(),type:'expense',cat:'debt',note:'Payment: '+d.name,amount:a,date:todayISO()});save();render();closeSheet();toast('Payment logged');}
+
+/* ---- transaction add/edit ---- */
+let txnDraft={id:null,type:'expense',cat:'food',repeat:false};
+function openTxn(){txnDraft={id:null,type:'expense',cat:'food',repeat:false};sheet(buildTxnSheet());}
+function editTxn(id){const t=S.txns.find(x=>x.id===id);if(!t)return;
+  txnDraft={id:t.id,type:t.type,cat:t.cat,repeat:false};
+  sheet(buildTxnSheet(t));}
+function buildTxnSheet(t){const cats=CATS[txnDraft.type];if(!cats.find(c=>c.id===txnDraft.cat))txnDraft.cat=cats[0].id;
+  const editing=!!txnDraft.id;
+  return `<h3>${editing?'Edit transaction':'Add transaction'}</h3><p class="sd">Money in or out, in GBP.</p>
+  <div class="fg"><div class="seg" id="ttSeg"><button class="${txnDraft.type==='expense'?'on':''}" onclick="setTxnType('expense')">Expense</button><button class="${txnDraft.type==='income'?'on':''}" onclick="setTxnType('income')">Income</button></div></div>
+  <div class="fg"><label class="fl">Amount</label><input class="fin num" id="txAmt" type="number" inputmode="decimal" placeholder="0.00" value="${t?t.amount:''}" ${editing?'':'autofocus'}></div>
+  <div class="fg"><label class="fl">Category</label><div class="chipline" id="txCats">${cats.map(c=>`<button class="chip ${c.id===txnDraft.cat?'on':''}" onclick="setTxnCat('${c.id}')">${c.ic} ${c.label}</button>`).join('')}</div></div>
+  <div class="frow fg"><div><label class="fl">Note</label><input class="fin" id="txNote" type="text" placeholder="e.g. Groceries" value="${t?esc(t.note||''):''}"></div><div style="max-width:46%"><label class="fl">Date</label><input class="fin" id="txDate" type="date" value="${t?t.date:todayISO()}"></div></div>
+  ${editing?'':`<div class="fg switch-row"><div><div class="sl">Repeat monthly</div><div class="sd2">Posts automatically on this day each month</div></div><button class="toggle ${txnDraft.repeat?'on':''}" id="repToggle" onclick="toggleRepeat()"><i></i></button></div>`}
+  <button class="save-btn" onclick="saveTxn()">${editing?'Save changes':'Save'}</button>
+  ${editing?`<button class="del-link" onclick="delTxn('${txnDraft.id}');closeSheet()">Delete transaction</button>`:''}`;}
+function setTxnType(t){txnDraft.type=t;const a=document.getElementById('txAmt');const n=document.getElementById('txNote');const d=document.getElementById('txDate');
+  const av=a?a.value:'',nv=n?n.value:'',dv=d?d.value:'';
+  sheet(buildTxnSheet());
+  if(av)document.getElementById('txAmt').value=av;if(nv)document.getElementById('txNote').value=nv;if(dv)document.getElementById('txDate').value=dv;}
+function setTxnCat(c){txnDraft.cat=c;document.querySelectorAll('#txCats .chip').forEach(b=>b.classList.remove('on'));event.target.classList.add('on');}
+function toggleRepeat(){txnDraft.repeat=!txnDraft.repeat;document.getElementById('repToggle').classList.toggle('on',txnDraft.repeat);}
+function saveTxn(){const a=+document.getElementById('txAmt').value||0;if(a<=0){toast('Enter an amount');return;}buzz();
+  const note=document.getElementById('txNote').value.trim(),date=document.getElementById('txDate').value||todayISO();
+  if(txnDraft.id){const t=S.txns.find(x=>x.id===txnDraft.id);if(t){t.type=txnDraft.type;t.cat=txnDraft.cat;t.amount=a;t.note=note;t.date=date;}}
+  else{
+    S.txns.push({id:uid(),type:txnDraft.type,cat:txnDraft.cat,note,amount:a,date});
+    if(txnDraft.repeat){S.recur.push({id:uid(),type:txnDraft.type,cat:txnDraft.cat,note,amount:a,day:+date.slice(8,10),lastPosted:monthKey(date)});}}
+  save();render();closeSheet();toast(txnDraft.id?'Saved':'Added');}
+
+/* ---- recurring manager ---- */
+function openRecur(){
+  const list=S.recur.length?S.recur.map(r=>{const m=catMeta(r.type,r.cat);
+    return `<div class="row-item" style="cursor:default;"><div class="ic">${m.ic}</div><div class="meta"><div class="t">${esc(r.note||m.label)}</div><div class="s">${r.type==='income'?'+':'−'}${fmt(r.amount)} &middot; day ${r.day} each month</div></div><button class="x" onclick="delRecur('${r.id}')">✕</button></div>`;}).join('')
+    :`<div class="empty">No recurring transactions.<br>Turn on “Repeat monthly” when adding one.</div>`;
+  sheet(`<h3>Recurring</h3><p class="sd">These post automatically each month on their day. Deleting a rule keeps past transactions.</p>${list}`);}
+function delRecur(id){buzz();S.recur=S.recur.filter(r=>r.id!==id);save();openRecur();toast('Recurring rule removed');}
+
+/* ---- budgets ---- */
+function openBudgets(){
+  const rows=CATS.expense.filter(c=>c.id!=='savings'&&c.id!=='debt').map(c=>`<div class="frow fg" style="align-items:center;"><div style="flex:1.4;font-size:14px;">${c.ic} ${c.label}</div><div><input class="fin num" id="bud_${c.id}" type="number" inputmode="decimal" placeholder="No cap" value="${S.budgets[c.id]||''}"></div></div>`).join('');
+  sheet(`<h3>Monthly budgets</h3><p class="sd">Cap what you plan to spend per category each month. Leave blank for no cap.</p>${rows}<button class="save-btn" onclick="saveBudgets()">Save budgets</button>`);}
+function saveBudgets(){buzz();CATS.expense.forEach(c=>{const el=document.getElementById('bud_'+c.id);if(!el)return;const v=+el.value||0;if(v>0)S.budgets[c.id]=v;else delete S.budgets[c.id];});save();render();closeSheet();toast('Budgets saved');}
+
+/* ---- pots / debts / assets sheets ---- */
+const POT_ICONS=['🐖','🛟','✈️','🏡','🚗','💍','🎓','🎁','💻','🏖️','👶','🎄'];
+let potIcon='🐖';
+function openPot(){potIcon='🐖';sheet(`<h3>New savings pot</h3><p class="sd">Set a goal and track progress.</p><div class="fg"><label class="fl">Pot name</label><input class="fin" id="potName" type="text" placeholder="e.g. Emergency Fund" autofocus></div><div class="frow fg"><div><label class="fl">Target</label><input class="fin num" id="potTarget" type="number" inputmode="decimal" placeholder="5000"></div><div><label class="fl">Already saved</label><input class="fin num" id="potSaved" type="number" inputmode="decimal" placeholder="0"></div></div><div class="fg"><label class="fl">Icon</label><div class="chipline" id="potIcons">${POT_ICONS.map(i=>`<button class="chip ${i===potIcon?'on':''}" onclick="pickPotIcon('${i}')" style="font-size:16px;">${i}</button>`).join('')}</div></div><button class="save-btn" onclick="savePot()">Create pot</button>`);}
+function pickPotIcon(i){potIcon=i;document.querySelectorAll('#potIcons .chip').forEach(b=>b.classList.remove('on'));event.target.classList.add('on');}
+function savePot(){const n=document.getElementById('potName').value.trim();if(!n){toast('Name your pot');return;}buzz();S.pots.push({id:uid(),name:n,target:+document.getElementById('potTarget').value||0,saved:+document.getElementById('potSaved').value||0,ic:potIcon});save();render();closeSheet();toast('Pot created');}
+
+const DEBT_ICONS=['💳','🏦','🎓','🚗','🏠','📱'];
+let debtIcon='💳';
+function openDebt(){debtIcon='💳';sheet(`<h3>Add a debt</h3><p class="sd">Track what you owe and estimate payoff time.</p><div class="fg"><label class="fl">Name</label><input class="fin" id="dName" type="text" placeholder="e.g. Credit Card" autofocus></div><div class="frow fg"><div><label class="fl">Balance</label><input class="fin num" id="dBal" type="number" inputmode="decimal" placeholder="1200"></div><div><label class="fl">APR %</label><input class="fin num" id="dApr" type="number" inputmode="decimal" placeholder="21.9"></div></div><div class="fg"><label class="fl">Minimum monthly payment</label><input class="fin num" id="dMin" type="number" inputmode="decimal" placeholder="45"></div><div class="fg"><label class="fl">Icon</label><div class="chipline" id="dIcons">${DEBT_ICONS.map(i=>`<button class="chip ${i===debtIcon?'on':''}" onclick="pickDebtIcon('${i}')" style="font-size:16px;">${i}</button>`).join('')}</div></div><button class="save-btn" onclick="saveDebt()">Add debt</button>`);}
+function pickDebtIcon(i){debtIcon=i;document.querySelectorAll('#dIcons .chip').forEach(b=>b.classList.remove('on'));event.target.classList.add('on');}
+function saveDebt(){const n=document.getElementById('dName').value.trim();if(!n){toast('Name the debt');return;}buzz();S.debts.push({id:uid(),name:n,balance:+document.getElementById('dBal').value||0,apr:+document.getElementById('dApr').value||0,minPay:+document.getElementById('dMin').value||0,ic:debtIcon});save();render();closeSheet();toast('Debt added');}
+
+function openAsset(id){const a=id?S.assets.find(x=>x.id===id):null;
+  sheet(`<h3>${a?'Edit account':'Add account or asset'}</h3><p class="sd">Bank accounts, cash, investments, anything you own that counts toward net worth. Savings pots are counted automatically.</p>
+  <div class="fg"><label class="fl">Name</label><input class="fin" id="asName" type="text" placeholder="e.g. Current Account" value="${a?esc(a.name):''}" ${a?'':'autofocus'}></div>
+  <div class="fg"><label class="fl">Current value</label><input class="fin num" id="asVal" type="number" inputmode="decimal" placeholder="0" value="${a?a.value:''}"></div>
+  <button class="save-btn" onclick="saveAsset('${a?a.id:''}')">${a?'Save changes':'Add'}</button>
+  ${a?`<button class="del-link" onclick="delAsset('${a.id}')">Remove account</button>`:''}`);}
+function saveAsset(id){const n=document.getElementById('asName').value.trim();if(!n){toast('Name the account');return;}buzz();
+  const v=+document.getElementById('asVal').value||0;
+  if(id){const a=S.assets.find(x=>x.id===id);if(a){a.name=n;a.value=v;}}
+  else S.assets.push({id:uid(),name:n,value:v});
+  save();render();closeSheet();toast(id?'Saved':'Account added');}
+
+/* ---- allowances / AI / settings ---- */
+function openAllow(){sheet(`<h3>Allowances (2026/27)</h3><p class="sd">How much of your tax-free wrappers you have used this tax year.</p><div class="fg"><label class="fl">ISA paid in (limit £20,000)</label><input class="fin num" id="aIsa" type="number" inputmode="decimal" value="${S.allow.isa||''}" placeholder="0"></div><div class="fg"><label class="fl">Pension contributions (allowance £60,000)</label><input class="fin num" id="aPen" type="number" inputmode="decimal" value="${S.allow.pension||''}" placeholder="0"></div><button class="save-btn" onclick="saveAllow()">Save</button>`);}
+function saveAllow(){buzz();S.allow.isa=+document.getElementById('aIsa').value||0;S.allow.pension=+document.getElementById('aPen').value||0;save();render();closeSheet();toast('Updated');}
+
+function openAI(){sheet(`<h3>Connect Claude (optional)</h3><p class="sd">Power-user option. The built-in assistant handles most money questions fully on-device. If you want open-ended AI on top, add your own Anthropic API key: stored only on this device, requests billed to your own account.</p>
+  <div class="fg"><label class="fl">Anthropic API key</label><input class="fin" id="aiKey" type="password" value="${S.ai.key||''}" placeholder="sk-ant-..."></div>
+  <div class="fg"><label class="fl">Model</label><select class="fin" id="aiModel"><option value="claude-haiku-4-5-20251001" ${S.ai.model==='claude-haiku-4-5-20251001'?'selected':''}>Claude Haiku 4.5 (cheapest, fast)</option><option value="claude-sonnet-4-6" ${S.ai.model==='claude-sonnet-4-6'?'selected':''}>Claude Sonnet 4.6 (balanced)</option></select></div>
+  <button class="save-btn" onclick="saveAI()">Save</button>
+  ${S.ai.key?'<button class="del-link" onclick="clearAI()">Disconnect Claude</button>':''}
+  <div class="disc" style="margin-top:16px;">Get a key at console.anthropic.com. A browser-based key is visible to anyone with access to this device, so use one with a low spend limit.</div>`);}
+function saveAI(){buzz();S.ai.key=document.getElementById('aiKey').value.trim();S.ai.model=document.getElementById('aiModel').value;save();renderChat();closeSheet();toast(S.ai.key?'Claude connected':'Saved');}
+function clearAI(){buzz();S.ai.key='';save();renderChat();closeSheet();toast('Claude disconnected');}
+
+function openAbout(){sheet(`<h3>About WealthTrack</h3><p class="sd">Built on one principle: your money is your business.</p>
+  <div class="calc-out" style="margin-bottom:16px;">
+  <div class="crow"><span class="lab">Where your data lives</span><span class="val">This device only</span></div>
+  <div class="crow"><span class="lab">Accounts or sign-up</span><span class="val">None</span></div>
+  <div class="crow"><span class="lab">Tracking &amp; analytics</span><span class="val">None</span></div>
+  <div class="crow"><span class="lab">Bank access requested</span><span class="val">Never</span></div>
+  <div class="crow"><span class="lab">Take your data out</span><span class="val">Anytime, JSON or CSV</span></div></div>
+  <p class="disc">We hold nothing. You hold everything. Delete the app and your data goes with it: that is the point. WealthTrack provides educational information, not regulated financial advice. Free guidance: MoneyHelper (moneyhelper.org.uk). Free debt help: StepChange, National Debtline.</p>
+  <button class="save-btn" onclick="closeSheet()">Understood</button>`);}
+function openSettings(){const snap=(S.nwHistory||[]).length;
+  sheet(`<h3>Settings &amp; data</h3><p class="sd">Your data lives only on this device, in this browser. Nothing is sent anywhere unless you connect Claude.</p>
+  <div class="fg"><label class="fl">Theme</label><div class="chipline">${['mono','gold','emerald','sapphire'].map(t=>`<button class="chip ${(S.theme||'mono')===t?'on':''}" onclick="setTheme('${t}')">${({mono:'⚪ Mono',gold:'🟡 Gold',emerald:'🟢 Emerald',sapphire:'🔵 Sapphire'})[t]}</button>`).join('')}</div></div>
+  <div class="card" style="margin-bottom:14px;"><div class="crow"><span class="lab">Transactions</span><span class="val num">${S.txns.length}</span></div><div class="crow"><span class="lab">Recurring rules</span><span class="val num">${S.recur.length}</span></div><div class="crow"><span class="lab">Pots</span><span class="val num">${S.pots.length}</span></div><div class="crow"><span class="lab">Debts</span><span class="val num">${S.debts.length}</span></div><div class="crow"><span class="lab">Accounts</span><span class="val num">${S.assets.length}</span></div><div class="crow"><span class="lab">Net-worth snapshots</span><span class="val num">${snap}</span></div><div class="crow"><span class="lab">Assistant</span><span class="val">on-device</span></div></div>
+  <button class="btn-out btn-wide" onclick="snapshotNW(true)">📌 Save net-worth snapshot</button>
+  <button class="btn-out btn-wide" onclick="openAbout()">🛡 About &amp; privacy</button>
+  <button class="btn-out btn-wide" onclick="exportData()">⬇️ Export backup (JSON)</button>
+  <button class="btn-out btn-wide" onclick="exportCSV()">📄 Export transactions (CSV)</button>
+  <label class="btn-out btn-wide" style="cursor:pointer;">⬆️ Import backup<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label>
+  <button class="btn-out btn-wide" style="color:var(--down);border-color:rgba(218,139,130,0.3);" onclick="wipe()">🗑️ Reset everything</button>
+  <button style="width:100%;padding:11px;color:var(--faint);font-size:11px;" onclick="openAI()">Advanced: external AI (optional)</button>
+  <div class="disc" style="margin-top:16px;text-align:center;">WealthTrack v1.0 &middot; 4 themes &middot; UK edition &middot; 2026/27 rates. A tracker, not financial advice.</div>`);}
+function snapshotNW(manual){if(!S.nwHistory)S.nwHistory=[];const t=todayISO(),v=netWorth(),last=S.nwHistory[S.nwHistory.length-1];if(last&&last.d===t)last.v=v;else S.nwHistory.push({d:t,v});if(S.nwHistory.length>60)S.nwHistory=S.nwHistory.slice(-60);save();renderHome();if(manual){buzz();closeSheet();toast('Snapshot saved');}}
+function exportData(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wealthtrack-backup-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup downloaded');}
+function exportCSV(){const rows=[['date','type','category','note','amount']];
+  [...S.txns].sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push([t.date,t.type,catMeta(t.type,t.cat).label,(t.note||'').replace(/"/g,'""'),(+t.amount).toFixed(2)]));
+  const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\r\n');
+  const b=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='wealthtrack-transactions-'+todayISO()+'.csv';a.click();URL.revokeObjectURL(a.href);toast('CSV downloaded');}
+function importData(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d&&d.txns){S=migrate(d);save();render();closeSheet();toast('Imported');}else toast('File not recognised');}catch(e){toast('Could not read file');}};r.readAsText(f);}
+function wipe(){if(!confirm('Permanently delete all WealthTrack data on this device?'))return;S=emptyState();applyTheme();render();renderChat();renderSuggestions();localStorage.removeItem(LS_KEY);closeSheet();toast('Reset');}
+
+/* ---- sheet / toast / util ---- */
+function sheet(h){document.getElementById('sheetBody').innerHTML=h;document.getElementById('sheet').classList.add('show');document.getElementById('scrim').classList.add('show');}
+function closeSheet(){document.getElementById('sheet').classList.remove('show');document.getElementById('scrim').classList.remove('show');}
+let toastT;function toast(m){const e=document.getElementById('toast');e.innerHTML=`<span>${m}</span>`;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1900);}
+function esc(s){return(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ---- init ---- */
+applyTheme();processRecurring();
+(function autoSnap(){if(!S.nwHistory)S.nwHistory=[];const hasData=S.txns.length||S.pots.length||S.debts.length||S.assets.length;const t=todayISO(),last=S.nwHistory[S.nwHistory.length-1];if(hasData&&(!last||last.d!==t))snapshotNW(false);})();
+render();renderChat();renderSuggestions();detectPlan();calcPenTools();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>

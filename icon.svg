@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0d0e"/><stop offset="1" stop-color="#000000"/></linearGradient>
+    <radialGradient id="glow" cx="70%" cy="12%" r="80%"><stop offset="0" stop-color="#ffffff" stop-opacity="0.15"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="chrome" x1="140" y1="100" x2="380" y2="420" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset="0.55" stop-color="#d6d6d6"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.65"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <rect x="7" y="7" width="498" height="498" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+  <!-- shield -->
+  <path d="M256 66 L410 124 V262 C410 350 348 418 256 448 C164 418 102 350 102 262 V124 Z"
+        fill="rgba(255,255,255,0.025)" stroke="url(#chrome)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M256 96 L382 143 V258 C382 330 332 386 256 413 C180 386 130 330 130 258 V143 Z"
+        fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- W peak -->
+  <path d="M178 188 L219 314 L256 238 L293 314 L334 188" fill="none" stroke="url(#chrome)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M178 188 L219 314 L256 238 L293 314 L334 188" fill="none" stroke="url(#sheen)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(-3,-4)" opacity="0.55"/>
+  <!-- lock keyhole dot -->
+  <circle cx="256" cy="152" r="9" fill="#ffffff"/>
+</svg>
